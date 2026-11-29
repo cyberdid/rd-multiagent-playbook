@@ -1,4 +1,5 @@
 build/preview_pages/
+build/playbook.pdf
 build/*.aux
 build/*.log
 build/*.out
