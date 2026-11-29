@@ -1,0 +1,6 @@
+build/preview_pages/
+build/*.aux
+build/*.log
+build/*.out
+build/*.toc
+__pycache__/
