@@ -154,7 +154,7 @@ def compile_and_check_pdf(max_overfull_pt: float = 2.0) -> list[str]:
         shutil.rmtree(PREVIEW_DIR)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-    ppm_cmd = ["pdftoppm", "-png", "-r", "150", str(OUT_PDF), str(PREVIEW_DIR / "page")]
+    ppm_cmd = ["pdftoppm", "-png", "-r", "105", str(OUT_PDF), str(PREVIEW_DIR / "page")]
     ppm_proc = subprocess.run(ppm_cmd, capture_output=True, text=True)
     if ppm_proc.returncode != 0:
         errors.append(f"pdftoppm failed: {ppm_proc.stderr}")

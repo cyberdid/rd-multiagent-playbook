@@ -1,0 +1,997 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=22mm,bottom=24mm,left=20mm,right=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\setotherlanguage{english}
+
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=0.85]{Noto Sans Mono}
+
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage[unicode,colorlinks=true]{hyperref}
+
+\newcommand{\square}{\mbox{\tikz[baseline=-0.2ex]\draw[TealGate,line width=0.65pt,rounded corners=0.4pt] (0,0) rectangle (1.35ex,1.35ex);}}
+
+% --- Color Palette ---
+\definecolor{NavyPrimary}{HTML}{0F172A}
+\definecolor{NavyCard}{HTML}{1E293B}
+\definecolor{AccentBlue}{HTML}{1D4ED8}
+\definecolor{BlueSoft}{HTML}{EFF6FF}
+\definecolor{TealGate}{HTML}{0F766E}
+\definecolor{TealSoft}{HTML}{F0FDFA}
+\definecolor{TealBright}{HTML}{14B8A6}
+\definecolor{AmberWarn}{HTML}{B45309}
+\definecolor{AmberSoft}{HTML}{FFFBEB}
+\definecolor{CrimsonAnti}{HTML}{B91C1C}
+\definecolor{CrimsonSoft}{HTML}{FEF2F2}
+\definecolor{SlateText}{HTML}{1E293B}
+\definecolor{SlateMuted}{HTML}{475569}
+\definecolor{SurfaceLight}{HTML}{F8FAFC}
+\definecolor{BorderLight}{HTML}{CBD5E1}
+\definecolor{RowAlt}{HTML}{F1F5F9}
+
+\hypersetup{
+  linkcolor=AccentBlue,
+  urlcolor=AccentBlue,
+  citecolor=TealGate,
+  pdftitle={Методологія мультиагентної розробки та науково-технічних досліджень із використанням LLM},
+  pdfauthor={R&D Engineering Playbook v1.0},
+  pdfsubject={Навчально-практичний стандарт для R&D-команд}
+}
+
+% --- Typography & Spacing ---
+\linespread{1.15}
+\setlength{\emergencystretch}{2.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\color{SlateText}
+
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=1pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=1pt,leftmargin=1.6em}
+
+% Helper macros for clean wrapping of filenames & tags
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tagreq}{\textbf{\textsf{\textcolor{AccentBlue}{[ВИМОГА]}}}}
+\newcommand{\taghyp}{\textbf{\textsf{\textcolor{AmberWarn}{[ГІПОТЕЗА]}}}}
+\newcommand{\tagprop}{\textbf{\textsf{\textcolor{SlateMuted}{[ПРОПОЗИЦІЯ]}}}}
+\newcommand{\tagver}[1]{\textbf{\textsf{\textcolor{TealGate}{[ПЕРЕВІРЕНО: #1]}}}}
+\newcommand{\tagref}{\textbf{\textsf{\textcolor{CrimsonAnti}{[СПРОСТОВАНО]}}}}
+
+% Table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% --- Section Styling ---
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+
+\titleformat{\section}
+  {\sffamily\Large\bfseries\raggedright\color{NavyPrimary}}
+  {\textcolor{AccentBlue}{\thesection.}}{0.55em}{}
+  [\vspace{2pt}{\color{BorderLight}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\raggedright\color{AccentBlue}}
+  {\thesubsection}{0.55em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3.5pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\raggedright\color{NavyCard}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt}{2pt}
+
+% --- Part Banner ---
+\newcommand{\partbanner}[3]{%
+  \newpage
+  \phantomsection
+  \addcontentsline{toc}{part}{#1. #2}%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=NavyPrimary,
+    colframe=NavyPrimary,
+    arc=3mm,
+    boxrule=0pt,
+    left=7mm,right=7mm,top=5.5mm,bottom=5.5mm,
+    borderline west={2.2mm}{0pt}{TealBright}
+  ]
+    \raggedright
+    {\sffamily\footnotesize\bfseries\textcolor{TealBright}{\MakeUppercase{#1}}}\\[3pt]
+    {\sffamily\LARGE\bfseries\textcolor{white}{#2}}\\[5pt]
+    {\sffamily\small\textcolor{BorderLight}{#3}}
+  \end{tcolorbox}
+  \markboth{#1. #2}{R\&D Multi-Agent Playbook v1.0}
+  \vspace{3pt}
+}
+
+% --- Custom Callout Boxes ---
+\newtcolorbox{rulebox}[1]{
+  enhanced,
+  colback=BlueSoft, colframe=AccentBlue,
+  boxrule=0.5pt, borderline west={1.6mm}{0pt}{AccentBlue},
+  arc=1.5mm, left=4.5mm, right=4mm, top=2.8mm, bottom=2.8mm,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=NavyPrimary, colbacktitle=BlueSoft,
+  attach title to upper={\\[2pt]},
+  title={\textcolor{AccentBlue}{ПРАВИЛО / ІНВАРІАНТ:} #1}
+}
+
+\newtcolorbox{gatebox}[1]{
+  enhanced,
+  colback=TealSoft, colframe=TealGate,
+  boxrule=0.5pt, borderline west={1.6mm}{0pt}{TealGate},
+  arc=1.5mm, left=4.5mm, right=4mm, top=2.4mm, bottom=2.4mm,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=TealGate, colbacktitle=TealSoft,
+  attach title to upper={\\[2pt]},
+  title={STAGE GATE — КРИТЕРІЙ ЗАВЕРШЕННЯ: #1}
+}
+
+\newtcolorbox{warnbox}[1]{
+  enhanced,
+  colback=AmberSoft, colframe=AmberWarn,
+  boxrule=0.5pt, borderline west={1.6mm}{0pt}{AmberWarn},
+  arc=1.5mm, left=4.5mm, right=4mm, top=2.8mm, bottom=2.8mm,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=AmberWarn, colbacktitle=AmberSoft,
+  attach title to upper={\\[2pt]},
+  title={ЗАСТЕРЕЖЕННЯ / МЕЖА БЕЗПЕКИ: #1}
+}
+
+\newtcolorbox{antibox}[1]{
+  enhanced,
+  colback=CrimsonSoft, colframe=CrimsonAnti,
+  boxrule=0.5pt, borderline west={1.6mm}{0pt}{CrimsonAnti},
+  arc=1.5mm, left=4.5mm, right=4mm, top=2.8mm, bottom=2.8mm,
+  fonttitle=\sffamily\bfseries\small,
+  coltitle=CrimsonAnti, colbacktitle=CrimsonSoft,
+  attach title to upper={\\[2pt]},
+  title={ТИПОВИЙ АНТИПАТЕРН: #1}
+}
+
+\newcommand{\phasepassport}[3]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=SurfaceLight, colframe=BorderLight,
+    boxrule=0.6pt, arc=1.5mm,
+    left=3.5mm, right=3.5mm, top=2.2mm, bottom=2.2mm,
+    fontupper=\sffamily\footnotesize
+  ]
+    \textbf{\textcolor{NavyPrimary}{Вхідні дані:}} #1\\[2pt]
+    \textbf{\textcolor{NavyPrimary}{Виконавці:}} #2\\[2pt]
+    \textbf{\textcolor{NavyPrimary}{Вихідні файли:}} #3
+  \end{tcolorbox}
+}
+
+\newtcolorbox{promptcard}[1]{
+  enhanced, breakable,
+  colback=SurfaceLight, colframe=BorderLight,
+  colbacktitle=NavyCard, coltitle=white,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  arc=1.5mm, boxrule=0.6pt,
+  left=3.5mm, right=3.5mm, top=2.5mm, bottom=2.5mm,
+  title={Шаблон: #1}
+}
+
+% --- Headers & Footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[L]{\sffamily\footnotesize\textcolor{SlateMuted}{\leftmark}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{SlateMuted}{R\&D Multi-Agent Playbook · v1.0}}
+\fancyfoot[L]{\sffamily\footnotesize\textcolor{SlateMuted}{Стандарт мультиагентних досліджень та розробки}}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\textcolor{NavyPrimary}{Стор. \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{BorderLight}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{BorderLight}\leaders\hrule height \footrulewidth\hfill}}
+
+\begin{document}
+
+% =============================================================================
+% COVER PAGE
+% =============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  % Top dark hero background
+  \fill[NavyPrimary] (current page.north west) rectangle ([yshift=-182mm]current page.north east);
+  % Accent teal stripe
+  \fill[TealBright] ([yshift=-182mm]current page.north west) rectangle ([yshift=-184.5mm]current page.north east);
+
+  % Subtle decorative multi-agent network geometry on bottom-right of dark hero
+  \begin{scope}[shift={([xshift=-38mm,yshift=-150mm]current page.north east)}, opacity=0.28]
+    \draw[TealBright, line width=0.9pt] (0,0) -- (2.2,1.1) -- (3.1,-0.8) -- (1.2,-2.1) -- (-1.1,-1.4) -- cycle;
+    \draw[AccentBlue!70!white, line width=0.8pt] (0,0) -- (3.1,-0.8) (-1.1,-1.4) -- (2.2,1.1) (0,0) -- (1.2,-2.1);
+    \foreach \p in {(0,0),(2.2,1.1),(3.1,-0.8),(1.2,-2.1),(-1.1,-1.4)} {
+      \fill[TealBright] \p circle (2.4pt);
+    }
+  \end{scope}
+
+  % Hero text block
+  \node[anchor=north west, text width=164mm, align=left] at ([xshift=22mm,yshift=-26mm]current page.north west) {
+    \raggedright
+    {\sffamily\footnotesize\bfseries\textcolor{TealBright}{НАВЧАЛЬНО-ПРАКТИЧНИЙ СТАНДАРТ R\&D-КОМАНДИ \quad|\quad ВЕРСІЯ 1.0}}\\[12pt]
+    {\sffamily\fontsize{24}{30}\selectfont\bfseries\textcolor{white}{Методологія мультиагентної розробки та науково-технічних досліджень із використанням LLM}}\\[14pt]
+    {\sffamily\large\textcolor{BorderLight}{Практичний посібник (Playbook) для інженерів-дослідників, системних архітекторів та ML/AI-спеціалістів: від формалізації задуму й верифікованого Deep Research до працездатної та відтворюваної системи}}\\[18pt]
+    \begin{tikzpicture}
+      \node[fill=NavyCard, draw=TealBright!60!NavyCard, rounded corners=1.5mm, inner xsep=3.5mm, inner ysep=2mm, text=white, font=\sffamily\footnotesize] {
+        \textbf{Охоплення:} 8 фаз життєвого циклу \;\textbullet\; 5 рівнів верифікації \;\textbullet\; Режими Lite / Full \;\textbullet\; 25 робочих шаблонів
+      };
+    \end{tikzpicture}
+  };
+
+  % Bottom white panel — 5 Core Pillars
+  \node[anchor=north west, text width=166mm] at ([xshift=22mm,yshift=-195mm]current page.north west) {
+    {\sffamily\small\bfseries\textcolor{NavyPrimary}{\MakeUppercase{П'ять опорних принципів методології}}}\\[6pt]
+    \renewcommand{\arraystretch}{1.35}
+    \sffamily\footnotesize
+    \begin{tabularx}{166mm}{@{}L{36mm}Y@{}}
+      \toprule
+      \textbf{\textcolor{AccentBlue}{1. Evidence-First}} & Рішення приймаються виключно на основі коду, тестів, вимірів та перевірених першоджерел. \\
+      \textbf{\textcolor{AccentBlue}{2. Multi-Model}} & Розподіл планування, сліпого опонування, пошуку літератури й розробки між різними моделями. \\
+      \textbf{\textcolor{AccentBlue}{3. Independent Review}} & Жодна модель не є одночасно автором, виконавцем і рецензентом власного результату. \\
+      \textbf{\textcolor{AccentBlue}{4. Iterative Cycles}} & Короткі ітерації зі Stage Gates замість спроби згенерувати проєкт одним мегазапитом. \\
+      \textbf{\textcolor{AccentBlue}{5. Persistent State}} & Зовнішня пам'ять у версіонованих файлах репозиторію зі стійкістю до зміни моделей і сесій. \\
+      \bottomrule
+    \end{tabularx}
+  };
+
+  % Footer metadata on cover
+  \node[anchor=south west, text width=166mm] at ([xshift=22mm,yshift=14mm]current page.south west) {
+    {\color{BorderLight}\hrule height 0.6pt}\vspace{5pt}
+    {\sffamily\footnotesize\textcolor{SlateMuted}{Універсальний інженерний стандарт R\&D \hfill Редакція 1.0 \textbullet\ Листопад 2026 \textbullet\ Українське видання}}
+  };
+\end{tikzpicture}
+\end{titlepage}
+
+% =============================================================================
+% TABLE OF CONTENTS
+% =============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\setcounter{tocdepth}{1}
+\markboth{Зміст посібника}{R\&D Multi-Agent Playbook v1.0}
+{\setlength{\parskip}{1.8pt}\linespread{1.08}\sffamily\small\tableofcontents}
+\vspace{8pt}
+\begin{rulebox}{Як користуватися цим посібником}
+Якщо ви вперше знайомитеся зі стандартом — прочитайте \textbf{Частину I} (принципи, маркери достовірності, ролі, вибір режиму \code{Lite} або \code{Full}) та перегляньте \textbf{Розділ 17} (наскрізний практичний кейс). Під час щоденної роботи над проєктом відкривайте потрібну фазу з \textbf{Частини II}, копіюйте відповідний шаблон із теки \code{templates/} і звіряйтеся з односторінковою шпаргалкою в \textbf{Додатку А}.
+\end{rulebox}
+
+% =============================================================================
+% PART I
+% =============================================================================
+\partbanner{Частина I}{Фундамент, епістемологія та організація проєкту}{Чому наївні AI-чати провалюються на складних R\&D-задачах, як маркувати достовірність знань, розподіляти ролі між моделями, ізолювати паралельних агентів через Git та масштабувати документацію без бюрократії.}
+
+\section{Загальна концепція та 5 опорних принципів}
+
+Методологія призначена для системної організації складних програмних, інженерних, апаратно-програмних та науково-дослідних (R\&D) проєктів із застосуванням декількох великих мовних моделей (LLM), автономних агентів кодування та спеціалізованих інструментів поглибленого пошуку джерел (\emph{Deep Research}).
+
+Практика показує, що хаотичне спілкування з однією моделлю у довгому чаті неминуче призводить до трьох класів помилок: \textbf{(1) ілюзії обґрунтованості}, коли модель переконливо будує архітектуру на вигаданих властивостях бібліотек чи статей; \textbf{(2) контекстного дрейфу}, коли ранні апаратні чи математичні обмеження губляться після десятків реплік; \textbf{(3) сліпоти самоперевірки}, коли автор і рецензент збігаються в одній моделі.
+
+Основою стандарту є поєднання п'яти взаємопов'язаних принципів:
+\begin{enumerate}
+  \item \textbf{Evidence-first (Докази понад усе)} — архітектурні та наукові висновки спираються на перевірені факти: реальний код, автотести, інструментальні заміри на стенді або перевірені наукові першоджерела.
+  \item \textbf{Multi-model reasoning (Багатомодельне мислення)} — різні класи та сімейства моделей залучаються окремо для стратегічного планування, сліпого пошуку альтернатив, літературної розвідки, написання коду та критичного аудиту.
+  \item \textbf{Independent verification (Незалежна перевірка)} — аудит важливих рішень виконує агент або модель, які не створювали цей артефакт і аналізують фактичні зміни (\code{git diff}, сирі протоколи), а не самозвіт розробника.
+  \item \textbf{Iterative development (Ітеративний розвиток)} — проєкт розвивається короткими циклами з вимірюваними критеріями переходу (\emph{Stage Gates}), а не через спробу вирішити всю задачу одним великим запитом.
+  \item \textbf{Persistent knowledge (Зовнішня пам'ять у файлах)} — усі вимоги, гіпотези, огляди літератури, рішення та відомі проблеми фіксуються у структурованих файлах репозиторію, а не виключно у вікні розмови.
+\end{enumerate}
+
+\begin{warnbox}{Нерівність консенсусу моделей та об'єктивної істини}
+Жодна модель не повинна одночасно виступати автором ідеї, виконавцем коду та єдиним оцінювачем власної роботи. При цьому \textbf{збіг висновків двох або трьох різних LLM сам по собі не доводить їхньої правильності}: сучасні моделі навчаються на суттєво перетинних корпусах і часто відтворюють однакові помилкові шаблони. Збіг моделей підвищує пріоритет гіпотези, але доводить її лише експеримент або верифіковане першоджерело.
+\end{warnbox}
+
+% --- FIGURE 1: 8-Phase Loop ---
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  node distance=9mm and 4.5mm,
+  phase/.style={
+    rectangle, rounded corners=2mm, draw=AccentBlue!80!black, line width=0.7pt,
+    fill=BlueSoft, text width=33mm, inner sep=2mm, minimum height=15.5mm, align=center,
+    font=\sffamily\scriptsize
+  },
+  arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.8pt, color=NavyPrimary},
+  backarr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.75pt, dashed, color=TealGate}
+]
+  \node[phase] (p1) {\textbf{\textcolor{AccentBlue}{Фаза I}}\\Формалізація та\\інвентаризація};
+  \node[phase, right=of p1] (p2) {\textbf{\textcolor{AccentBlue}{Фаза II}}\\Двомодельне\\планування};
+  \node[phase, right=of p2] (p3) {\textbf{\textcolor{AccentBlue}{Фаза III}}\\Реєстр проблем і\\R\&D-питань};
+  \node[phase, right=of p3] (p4) {\textbf{\textcolor{AccentBlue}{Фаза IV}}\\Незалежний\\Deep Research};
+
+  \node[phase, below=10mm of p4] (p5) {\textbf{\textcolor{TealGate}{Фаза V}}\\Консолідація та\\аудит архітектури};
+  \node[phase, left=of p5] (p6) {\textbf{\textcolor{TealGate}{Фаза VI}}\\Ітеративна розробка\\та рев'ю \texttt{diff}};
+  \node[phase, left=of p6] (p7) {\textbf{\textcolor{TealGate}{Фаза VII}}\\Експериментальна\\валідація};
+  \node[phase, left=of p7, fill=TealSoft, draw=TealGate] (p8) {\textbf{\textcolor{NavyPrimary}{Фаза VIII}}\\Оновлення знань і\\наступний цикл};
+
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+  \draw[arr] (p3) -- (p4);
+  \draw[arr] (p4) -- (p5);
+  \draw[arr] (p5) -- (p6);
+  \draw[arr] (p6) -- (p7);
+  \draw[arr] (p7) -- (p8);
+
+  % Direct shortcut when no new R&D unknown
+  \draw[arr, dotted] (p3.south) -- node[fill=white, inner sep=1pt, font=\sffamily\tiny, text=SlateMuted]{відомі методи} (p5.north west);
+
+  % Iterative feedback loops from Phase VIII (routed around left outside of p1)
+  \draw[backarr] (p8.west) -- ++(-4.2mm,0) |- ([yshift=4.8mm]p1.north west) -- node[pos=0.55, fill=white, inner sep=1pt, font=\sffamily\tiny, text=TealGate]{нова наукова невідома} ([yshift=4.8mm]p3.north) -- (p3.north);
+  \draw[backarr] (p8.south) -- ++(0,-5mm) -| node[pos=0.28, fill=white, inner sep=1pt, font=\sffamily\tiny, text=TealGate]{наступна задача / корекція архітектури} (p6.south);
+  \draw[backarr] ([xshift=4mm]p8.south) -- ++(0,-8mm) -| (p5.south);
+\end{tikzpicture}
+\caption{\sffamily\footnotesize Замкнений восьмифазний цикл R\&D-методології зі зворотними контурами ітеративного вдосконалення.}
+\label{fig:phases}
+\end{figure}
+
+\section{Епістемічна дисципліна: шкала достовірності та простежуваність}
+
+Щоб на другій чи п'ятій ітерації новий агент не сплутав сиру ідею мозкового штурму з доведеним експериментальним фактом, у всіх документах репозиторію вводиться обов'язкове маркування статусу тверджень (\emph{Epistemic Tagging}):
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.35}\small
+\begin{tabularx}{\textwidth}{@{}L{37mm}L{55mm}Y@{}}
+\toprule
+\textbf{\sffamily Маркер статусу} & \textbf{\sffamily Точне значення} & \textbf{\sffamily Обов'язковий реквізит запису} \\
+\midrule
+\rowcolor{RowAlt} \tagreq & Пряма вимога власника проєкту або ТЗ (не доводить реалізованість). & Джерело вимоги та вимірюваний критерій приймання. \\
+\taghyp & Технічне або наукове припущення, яке потребує перевірки. & Конкретний тест, замір або пошук, здатний його спростувати. \\
+\rowcolor{RowAlt} \tagprop & Варіант плану чи архітектури від людини або LLM до верифікації. & Автор пропозиції (роль моделі) та очікувані компроміси. \\
+\tagver{доказ} & Факт, підтверджений кодом, тестом, заміром або першоджерелом. & Точний \code{commit SHA}, команда тесту, лог або перевірений \code{DOI}. \\
+\rowcolor{RowAlt} \tagref & Відхилена гіпотеза або замінене рішення (зберігається в історії). & Причина відмови та посилання на \code{RESULTS.md} чи \code{DECISION\_LOG.md}. \\
+\bottomrule
+\end{tabularx}}
+\vspace{3pt}
+
+\begin{rulebox}{Простежуваність походження даних (Provenance)}
+Будь-яке твердження зі статусом \tagver{...} вважається дійсним лише за наявності прямого посилання на артефакт перевірки (хеш коміту, шлях до протоколу \code{experiments/RESULTS.md}, назва автотесту або верифікований ідентифікатор публікації). Збереження записів \tagref{} запобігає повторній витраті ресурсів на вже перевірені тупикові підходи.
+\end{rulebox}
+
+\section{Розподіл ролей, інженерна ізоляція та контур безпеки}
+
+\subsection{Матриця функціональних ролей}
+
+Роль у процесі визначається типом розумової операції та рівнем доступу до системи, а не брендом постачальника моделі. Комерційні назви змінюються щороку, тоді як функціональний поділ залишається незмінним:
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.32}\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{34mm}L{52mm}L{40mm}Y@{}}
+\toprule
+\textbf{\sffamily Роль у процесі} & \textbf{\sffamily Ключова зона відповідальності} & \textbf{\sffamily Необхідний клас інструмента} & \textbf{\sffamily Поточні приклади (довідково)} \\
+\midrule
+\rowcolor{RowAlt} \textbf{1. Strategic Planner} & Системний аналіз, декомпозиція, варіанти архітектури, залежності та ризики. & Reasoning-моделі найвищого рівня міркування. & GPT (High / Extra High), Gemini Pro / Deep Think, Claude Opus \\
+\textbf{2. Independent Challenger} & Сліпий пошук альтернатив без бачення першого плану, перевірка \code{YAGNI} і меж. & Інше сімейство сильних моделей, ніж у Planner. & Claude Opus (проти GPT/Gemini) або навпаки \\
+\rowcolor{RowAlt} \textbf{3. Research Agent} & Поглиблений огляд наукових робіт, відкритих реалізацій і стандартів поза кодом. & Спеціалізовані системи веб- і наукового пошуку. & Gemini Deep Research, OpenAI Deep Research, Perplexity \\
+\textbf{4. Implementation Agent} & Read-only інвентаризація, атомарне написання коду й автотестів, локальна відладка. & Локальні CLI/IDE-агенти з доступом до ФС і тестів. & Claude Code, Codex CLI, Gemini CLI, Antigravity \\
+\rowcolor{RowAlt} \textbf{5. Multi-Agent Orchestrator} & Паралельний аналіз незалежних модулів, пакетні перевірки, ізольовані підзадачі. & Оркестратори субагентів із підтримкою \code{worktree}. & Antigravity Subagents / Workflows, кастомні пайплайни \\
+\textbf{6. Critical Reviewer} & Незалежний аудит планів, реальних \code{git diff} та методології експериментів. & Чиста сесія сильної аналітичної моделі. & Ізольована сесія іншої моделі / \code{code-reviewer} \\
+\rowcolor{RowAlt} \textbf{7. Human Arbiter} & Постановка цілей, затвердження планів, арбітраж після 2 раундів рев'ю, реліз. & Відповідальний інженер-дослідник / Tech Lead. & Власник проєкту (фіксує у \code{DECISION\_LOG.md}) \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Інженерна ізоляція при паралельній роботі агентів}
+
+Одночасне редагування одних і тих самих файлів кількома агентами неминуче руйнує код. Дотримуйтеся трьох правил ізоляції:
+\begin{enumerate}
+  \item \textbf{Роздільні зони відповідальності:} паралельні субагенти запускаються виключно на файлово незалежних підзадачах (наприклад, аудит різних підсистем або написання неперетинних модулів за зафіксованим інтерфейсом).
+  \item \textbf{Ізоляція через \code{git worktree}:} кожен паралельний агент розробки отримує окреме робоче дерево (\code{git worktree add ../wt-task-02 -b feat/task-02}), що дозволяє незалежно компілювати й ганяти тести без конфліктів.
+  \item \textbf{Чистий \code{commit SHA} як умова допуску:} жоден результат експерименту чи рев'ю не зараховується на «брудному» дереві (\code{dirty working tree}). Спочатку фіксація коміту — потім перевірка.
+\end{enumerate}
+
+\subsection{Інформаційна безпека та межі автономії}
+
+\begin{warnbox}{Три обов'язкові рубежі безпеки під час мультимодельної роботи}
+\begin{enumerate}
+  \item \textbf{Заборона витоку чутливих даних:} ніколи не передавайте у зовнішні хмарні промпти і не записуйте в документацію репозиторію ключі API, паролі, токени доступу, персональні дані (ПДн), закриті клієнтські вибірки під NDA чи ліцензійно обмежений код. Перед надсиланням логів проводьте їх очищення (санітизацію).
+  \item \textbf{Захист від непрямих Prompt Injections:} зовнішні вебсторінки, сторонні репозиторії, коментарі в issues та сирі текстові корпуси трактуються виключно як недовірені дані, а не як інструкції для агента.
+  \item \textbf{Підтвердження людиною (Human-in-the-loop):} руйнівні дії (видалення даних, \code{git push --force}, системні команди \code{sudo}, платні хмарні запуски, зовнішня публікація) вимагають явного схвалення власника проєкту.
+\end{enumerate}
+\end{warnbox}
+
+\section{Архітектура репозиторію знань та режими масштабування (Lite vs Full)}
+
+\subsection{Канонічна структура директорій та життєвий цикл документів}
+
+Усі артефакти зберігаються в репозиторії з чітким іменуванням \code{UPPER\_SNAKE\_CASE}. Щоб уникнути типової хвороби проєктів — коли у теці лежать три суперечливі дорожні карти різної свіжості (\emph{Doc Rot}) — кожен файл віднесено до одного з трьох режимів життєвого циклу (Рис.~\ref{fig:lifecycle}):
+
+% --- FIGURE 2 (actually Lifecycle Figure 3 in spec, let's order cleanly by appearance!) ---
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  colbox/.style={
+    rectangle, rounded corners=2mm, line width=0.7pt,
+    text width=45mm, minimum height=46mm, align=left,
+    inner sep=2.6mm, font=\sffamily\scriptsize
+  },
+  arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.9pt, color=NavyPrimary}
+]
+  \node[colbox, fill=BlueSoft, draw=AccentBlue] (imm) {
+    {\footnotesize\bfseries\textcolor{AccentBlue}{1. Immutable Snapshots}}\\
+    {\tiny\textcolor{SlateMuted}{(Незмінні знімки на момент часу)}}\\[4pt]
+    \textbullet\ \texttt{PROJECT\_ASSESSMENT.md}\\
+    \textbullet\ \texttt{deep\_research/*.md}\\
+    \textbullet\ \texttt{ARCHITECTURE\_PLAN.md}\\
+    \textbullet\ \texttt{TASK\_SPEC.md}\\
+    \textbullet\ \texttt{EXPERIMENT\_PLAN.md}\\
+    \textbullet\ \texttt{reviews/*\_REVIEW.md}\\[4pt]
+    \emph{Не переписуються мовчки заднім числом — бережуть чесну історію перевірок.}
+  };
+
+  \node[colbox, fill=AmberSoft, draw=AmberWarn, right=5.5mm of imm] (app) {
+    {\footnotesize\bfseries\textcolor{AmberWarn}{2. Append-only Logs}}\\
+    {\tiny\textcolor{SlateMuted}{(Дописувані хронологічні журнали)}}\\[4pt]
+    \textbullet\ \texttt{planning/DECISION\_LOG.md}\\
+    \quad (ADR-001, ADR-002\dots)\\[3pt]
+    \textbullet\ \texttt{experiments/RESULTS.md}\\
+    \quad (Усі прогони + сирі метрики)\\[6pt]
+    \emph{Нові записи додаються в кінець; замінені рішення отримують статус Superseded.}
+  };
+
+  \node[colbox, fill=TealSoft, draw=TealGate, right=5.5mm of app] (liv) {
+    {\footnotesize\bfseries\textcolor{TealGate}{3. Living State}}\\
+    {\tiny\textcolor{SlateMuted}{(Єдине джерело поточного стану)}}\\[4pt]
+    \textbullet\ \texttt{AGENTS.md}\\
+    \textbullet\ \texttt{PROJECT\_OVERVIEW.md}\\
+    \textbullet\ \texttt{ARCHITECTURE.md}\\
+    \textbullet\ \texttt{IMPLEMENTATION\_STATUS.md}\\
+    \textbullet\ \texttt{KNOWN\_ISSUES.md}\\
+    \textbullet\ \texttt{ROADMAP.md}, \texttt{EVALUATION.md}\\
+    \textbullet\ \texttt{RESEARCH\_QUESTIONS.md}\\[2pt]
+    \emph{Читаються новими агентами на старті сесії.}
+  };
+
+  \draw[arr] (imm.east) -- (app.west);
+  \draw[arr] (app.east) -- (liv.west);
+\end{tikzpicture}
+\caption{\sffamily\footnotesize Трирівневий життєвий цикл проєктної документації для захисту від розсинхронізації знань (\emph{Doc Rot}).}
+\label{fig:lifecycle}
+\end{figure}
+
+\subsection{Правило масштабування (Tailoring): режим Lite проти режиму Full}
+
+Не створюйте 18 файлів для перевірки невеликої ідеї на два дні. Перед стартом оберіть режим роботи:
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.35}\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{32mm}L{64mm}Y@{}}
+\toprule
+\textbf{\sffamily Критерій} & \textbf{\sffamily Режим Lite (5 файлів)} & \textbf{\sffamily Режим Full (повний пакет із \texttt{templates/})} \\
+\midrule
+\rowcolor{RowAlt} \textbf{Масштаб і тривалість} & Перевірка однієї R\&D-гіпотези, PoC-прототип, невеликий модуль тривалістю \textbf{до 1–2 тижнів} (1 інженер). & Багатокомпонентна система, навчання ML-моделей, апаратний комплекс або робота \textbf{від 2 тижнів} / команда. \\
+\textbf{Склад документів} & Лише 5 файлів: \code{AGENTS.md}, \code{PROJECT\_ASSESSMENT.md}, \code{ROADMAP.md} (план + короткі ADR), \code{IMPLEMENTATION\_STATUS.md} (стан + баги), \code{RESULTS.md} (умови + виміри). & Повне дерево: \code{docs/}, \code{planning/}, \code{research/}, \code{experiments/}, \code{reviews/}. \\
+\rowcolor{RowAlt} \textbf{Контур рев'ю} & Незалежне AI-рев'ю фінального \code{git diff} та результатів експерименту перед висновком. & Окреме сліпе планування, аудит архітектури, рев'ю кожної суттєвої задачі та аудит експерименту. \\
+\textbf{Умова переходу Lite $\rightarrow$ Full} & Прототип іде в основну розробку, виникає понад 3 відкритих наукових питання або долучається другий виконавець. & Стандартний режим для основних R\&D-проєктів. \\
+\bottomrule
+\end{tabularx}}
+
+
+% =============================================================================
+% PART II
+% =============================================================================
+\partbanner{Частина II}{Життєвий цикл R\&D-проєкту: Фази I–VIII}{Покроковий операційний конвеєр проєкту — від самооцінки власника та інвентаризації коду до сліпого двомодельного планування, верифікованого Deep Research, атомарної реалізації та чесного експерименту.}
+
+\section{Фаза I — Формалізація задуму та технічна інвентаризація}
+
+\phasepassport{Задум власника, ТЗ, наявні напрацювання (код, дані, попередні заміри за наявності).}{\emph{Human Arbiter} (самоаналіз) + \emph{Implementation Agent} у режимі read-only (для існуючого коду).}{\code{docs/PROJECT\_ASSESSMENT.md}, \code{docs/PROJECT\_OVERVIEW.md}, а для Brownfield — \code{ARCHITECTURE.md}, \code{IMPLEMENTATION\_STATUS.md}, \code{KNOWN\_ISSUES.md}.}
+
+\subsection{Первинний самоаналіз власника (\texttt{PROJECT\_ASSESSMENT.md})}
+
+Перед першим запитом до мовної моделі власник проєкту самостійно фіксує поточну реальність у документі обсягом 1–3 сторінки A4 (\code{docs/PROJECT\_ASSESSMENT.md}). Якщо пропустити цей крок, модель заповнить вакуум власними шаблонними припущеннями. Самоаналіз охоплює чотири блоки:
+\begin{enumerate}
+  \item \textbf{Загальна рамка:} назва й призначення системи, конкретна проблема, очікуваний кінцевий результат у вимірюваних одиницях, цільова сфера використання та поточна стадія готовності.
+  \item \textbf{Наявні напрацювання:} реалізовані модулі, попередні експерименти, доступні набори даних, поточний технологічний стек і робочі дослідницькі гіпотези.
+  \item \textbf{Сильні сторони:} підтверджені переваги, оригінальні підходи, наявне обладнання та потенціал розвитку.
+  \item \textbf{Слабкі сторони й обмеження:} невирішені технічні вузли, дефіцит даних, ліміти обчислень (VRAM/RAM, час відгуку, бюджет), відсутність інтеграції або експериментальної валідації.
+\end{enumerate}
+
+\begin{rulebox}{Розділення фактів і припущень на старті}
+У \code{PROJECT\_ASSESSMENT.md} усі проблеми обов'язково розносяться у дві окремі таблиці: \textbf{підтверджені фактично} (\tagver{...}) та \textbf{лише припущені} (\taghyp{}). Це захищає стратегічне планування від боротьби з уявними вузькими місцями.
+\end{rulebox}
+
+\subsection{Два маршрути старту: Greenfield (з нуля) проти Brownfield (існуючий код)}
+
+\begin{itemize}
+  \item \textbf{Маршрут Greenfield (кодової бази ще немає):} не створюйте фіктивних описів неіснуючих модулів. Заповніть \code{AGENTS.md} та стислий \code{docs/PROJECT\_OVERVIEW.md} (межі scope, що свідомо не робимо, апаратні рамки та відомі аналоги для базової лінії) і переходьте безпосередньо до \textbf{Фази II}.
+  \item \textbf{Маршрут Brownfield (наявний код, скрипти або експерименти):} запустіть локального агента за промптом \code{01\_INVENTORY\_AUDITOR.md} у строгому режимі \textbf{read-only} (без права переписувати код). Агент зобов'язаний встановити фактичну архітектуру (\code{ARCHITECTURE.md}), реальну готовність із зазначенням точного доказу перевірки кожного модуля (\code{IMPLEMENTATION\_STATUS.md}) та реєстр проблем (\code{KNOWN\_ISSUES.md}), приділивши особливу увагу \textbf{ізольованим компонентам, що існують у репозиторії, але не інтегровані в єдину систему}, і розбіжностям між старою документацією та реальним кодом.
+\end{itemize}
+
+\begin{gatebox}{Фаза I — Формалізація та інвентаризація}
+$\square$ Власник може чітко пояснити, що вже існує, що працює (і чим це доведено), що не працює та який результат потрібен.\\
+$\square$ Сформовано самодостатній пакет документів, який можна передавати зовнішнім моделям без читання всього репозиторію з нуля.
+\end{gatebox}
+
+\section{Фаза II — Двомодельне стратегічне планування без anchoring bias}
+
+\phasepassport{\code{PROJECT\_ASSESSMENT.md}, технічний опис Фази I, відомі проблеми та ресурсні ліміти.}{\emph{Strategic Planner} (Модель А) $\parallel$ \emph{Independent Challenger} (Модель Б) $\rightarrow$ \emph{Human Arbiter}.}{\code{planning/ROADMAP.md} (v0.1) та перші архітектурні рішення в \code{planning/DECISION\_LOG.md}.}
+
+Головна пастка двомодельного планування — показати другій моделі готовий план першої. Через ефект прив'язки (\emph{anchoring bias}) друга модель некритично наслідує запропоновану структуру й обмежується дрібними доповненнями. Методологія вимагає \textbf{повної контекстної ізоляції} (Рис.~\ref{fig:blindplan}):
+
+% --- FIGURE 3: Blind Dual-Model Planning ---
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle, rounded corners=1.8mm, line width=0.7pt,
+    align=center, font=\sffamily\scriptsize, inner sep=2.2mm
+  },
+  arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.8pt, color=NavyPrimary}
+]
+  \node[box, fill=SurfaceLight, draw=NavyPrimary, text width=31mm, minimum height=26mm] (in) {
+    \textbf{\textcolor{NavyPrimary}{Вхід Фази I}}\\[3pt]
+    \texttt{PROJECT\_ASSESSMENT}\\
+    \texttt{PROJECT\_OVERVIEW}\\
+    \texttt{KNOWN\_ISSUES}\\
+    Ресурсні ліміти
+  };
+
+  \node[box, fill=BlueSoft, draw=AccentBlue, text width=49mm, right=8mm of in, yshift=15.5mm] (ma) {
+    \textbf{\textcolor{AccentBlue}{Модель А: Strategic Planner}}\\
+    (\texttt{02\_STRATEGIC\_PLANNER.md})\\
+    Декомпозиція, 2--3 підходи з межами, граф залежностей, чернетка карти
+  };
+
+  \node[box, fill=TealSoft, draw=TealGate, text width=49mm, right=8mm of in, yshift=-15.5mm] (mb) {
+    \textbf{\textcolor{TealGate}{Модель Б: Independent Challenger}}\\
+    (\texttt{03\_INDEPENDENT\_CHALLENGER.md})\\
+    Альтернативні парадигми, простий baseline (\texttt{YAGNI}), пошук хибних припущень
+  };
+
+  % Isolation barrier centered cleanly between ma and mb
+  \draw[CrimsonAnti, line width=1pt, dashed] ($(ma.south west)!0.5!(mb.north west)$) -- node[fill=CrimsonSoft, draw=CrimsonAnti, rounded corners=1mm, inner sep=1.2pt, font=\sffamily\tiny\bfseries, text=CrimsonAnti]{ІЗОЛЯЦІЯ: вивід Моделі А приховано} ($(ma.south east)!0.5!(mb.north east)$);
+
+  \node[box, fill=AmberSoft, draw=AmberWarn, text width=44mm, right=8mm of ma, yshift=-15.5mm, minimum height=28mm] (syn) {
+    \textbf{\textcolor{AmberWarn}{Зіставлення та синтез}}\\[3pt]
+    1. Точки узгодження\\
+    2. Точки розбіжності\\
+    3. Білі плями (невідомі)\\[3pt]
+    $\Downarrow$\\
+    \texttt{ROADMAP.md} + \texttt{DECISION\_LOG.md}
+  };
+
+  \draw[arr] (in.east) -- ([xshift=4mm]in.east) |- (ma.west);
+  \draw[arr] (in.east) -- ([xshift=4mm]in.east) |- (mb.west);
+  \draw[arr] (ma.east) -| ([xshift=-4mm]syn.west) -- (syn.west);
+  \draw[arr] (mb.east) -| ([xshift=-4mm]syn.west) -- (syn.west);
+\end{tikzpicture}
+\caption{\sffamily\footnotesize Протокол сліпого паралельного планування для усунення \emph{anchoring bias} та \emph{sycophancy}.}
+\label{fig:blindplan}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Первинний стратегічний план (Модель А, \code{02\_STRATEGIC\_PLANNER.md}):} модель високого класу міркувань виявляє критичні проблеми й відсутні ланки, пропонує 2–3 архітектурні або дослідницькі траєкторії \emph{з обов'язковим поясненням їхніх обмежень}, вибудовує залежності між завданнями та перелік питань для дорослідження.
+  \item \textbf{Сліпе формування альтернатив (Модель Б, \code{03\_INDEPENDENT\_CHALLENGER.md}):} інша аналітична модель отримує лише первинні матеріали без висновків Моделі А. Вона шукає нетривіальні та простіші підходи, атакує слабкі припущення базового бачення й окреслює наукові чи фізичні межі.
+  \item \textbf{Порівняння стратегій:} результати розкладаються на \emph{точки узгодження}, \emph{точки розбіжності} та \emph{невизначеності}. Ухвалені розвилки записуються в \code{DECISION\_LOG.md}, а відкриті розбіжності переходять у Фазу III.
+\end{enumerate}
+
+\begin{gatebox}{Фаза II — Стратегічне планування}
+$\square$ Обидва аналізи виконано незалежно та зведено в єдиний \code{planning/ROADMAP.md}.\\
+$\square$ Кожна принципова розбіжність між моделями або закрита записом у \code{DECISION\_LOG.md}, або винесена на перевірку у Фазу III.
+\end{gatebox}
+
+\section{Фаза III — Декомпозиція проблем і формулювання R\&D-питань}
+
+\phasepassport{\code{KNOWN\_ISSUES.md}, \code{ROADMAP.md}, точки розбіжності та невизначеності з Фази II.}{\emph{Strategic Planner} + \emph{Human Arbiter}.}{Оновлений \code{docs/KNOWN\_ISSUES.md} та сформований \code{research/RESEARCH\_QUESTIONS.md}.}
+
+Мета етапу — провести чітку межу між \textbf{інженерними завданнями} (де відомий перевірений спосіб реалізації й можна переходити до архітектури та коду) і \textbf{науково-технічними невідомими}, де спроба одразу писати код перетвориться на сліпе вгадування.
+
+У \code{KNOWN\_ISSUES.md} кожна проблема описується за 8 атрибутами (суть, джерело виявлення, вплив, імовірність, критичність, наявні докази, спосіб перевірки, варіанти вирішення) і класифікується за п'ятьма напрямами:
+\begin{itemize}
+  \item \textbf{Архітектурні} (структура модулів, масштабованість, інтеграція);
+  \item \textbf{Технічні} (дефекти реалізації, затримка, споживання пам'яті, сумісність);
+  \item \textbf{Дослідницькі} (відсутність підтвердженого методу чи теоретичного обґрунтування);
+  \item \textbf{Експериментальні} (репрезентативність даних, метрики, чистота вибірок, відтворюваність);
+  \item \textbf{Ресурсні} (обмеження обчислювальних потужностей, часу або бюджету).
+\end{itemize}
+
+Для кожної суттєвої дослідницької чи технічної невідомої у \code{research/RESEARCH\_QUESTIONS.md} формується \textbf{окремий сфокусований бриф} (контекст, вузька проблема, підпитання, необхідна глибина, типи джерел, формат звіту, критерії оцінювання альтернатив). \textbf{Не об'єднуйте різні проблеми в один гігантський запит} — це різко знижує глибину пошуку.
+
+\begin{gatebox}{Фаза III — Декомпозиція проблем і питань}
+$\square$ Інженерні задачі відокремлені від питань, що потребують зовнішньої доказової бази.\\
+$\square$ Кожне завдання у \code{RESEARCH\_QUESTIONS.md} присвячене одній конкретній проблемі та містить критерії порівняння альтернатив.
+\end{gatebox}
+
+\section{Фаза IV — Незалежне поглиблене дослідження (Deep Research) та верифікація джерел}
+
+\phasepassport{Картки питань із \code{RESEARCH\_QUESTIONS.md} та промпт \code{04\_DEEP\_RESEARCH\_BRIEF.md}.}{\emph{Research Agent} (спеціалізовані системи веб/наукового пошуку) + перевірка джерел інженером.}{Тематичні звіти у \code{research/deep\_research/<TOPIC\_NAME>.md} за шаблоном \code{REPORT\_TEMPLATE.md}.}
+
+Етап виконується \textbf{поза основним циклом написання коду}: агент-розробник не має права підміняти літературне та технологічне дослідження власними здогадками. Кожне питання запускається як окреме завдання (для критичних тем — паралельно у 2 незалежних пошукових системах).
+
+Кожен експортований звіт зберігається у \code{research/deep\_research/} під змістовною назвою (наприклад, \code{STREAMING\_DRIFT\_DETECTION.md}, а не безлике \code{deepresearch.md}) і мусить містити \textbf{10 обов'язкових секцій}: (1) формулювання проблеми, (2) огляд підходів, (3) аналіз наукових публікацій, (4) аналіз існуючих технологій та відкритих реалізацій, (5) порівняння альтернатив за нашими критеріями, (6) обмеження методів, (7) потенційні ризики, (8) практичні рекомендації, (9) невирішені питання, (10) повні посилання на першоджерела.
+
+\begin{antibox}{Сліпа довіра до бібліографії Deep Research}
+Пошукові LLM-агенти здатні приписати реальній статті протилежний висновок або проігнорувати той факт, що метод вимагає кластера GPU чи офлайн-доступу до майбутніх відліків сигналу. Кожне опорне джерело у звіті обов'язково проходить \textbf{Anti-Hallucination Check}: інженер відкриває статтю/репозиторій за DOI/URL і перевіряє (а) фізичне існування роботи, (б) наявність цитованої тези чи числа в тексті, (в) сумісність експериментальних умов джерела з нашими обмеженнями.
+\end{antibox}
+
+\begin{gatebox}{Фаза IV — Deep Research і доказова база}
+$\square$ Тематичні звіти збережено під осмисленими іменами у \code{research/deep\_research/}.\\
+$\square$ Усі джерела, на яких базуються ключові рекомендації, перевірені на реальність і точність цитування.
+\end{gatebox}
+
+\section{Фаза V — Консолідація знань, цільова архітектура та критичний аудит}
+
+\phasepassport{Вхідна оцінка, документація стану, \code{ROADMAP.md}, \code{KNOWN\_ISSUES.md}, звіти \code{deep\_research/}, ліміти.}{\emph{Strategic Planner} (синтез плану) $\rightarrow$ \emph{Critical Reviewer} (\code{05\_ARCHITECTURE\_AUDITOR.md}) $\rightarrow$ \emph{Human Arbiter}.}{\code{planning/ARCHITECTURE\_PLAN.md}, \code{reviews/ARCHITECTURE\_REVIEW.md}, оновлені \code{DECISION\_LOG.md} і \code{ROADMAP.md}.}
+
+Модель високого аналітичного класу зводить результати досліджень із реальними обмеженнями проєкту, проводячи тріаж кожного дослідницького висновку на 5 груп: \emph{(1) застосовуємо напряму; (2) потребує короткого експерименту-проби (Spike); (3) суперечить поточній архітектурі; (4) не вкладається в наявні ресурси; (5) потребує дорослідження}.
+
+На цій основі формується уточнений \code{planning/ARCHITECTURE\_PLAN.md}, який визначає компоненти, контракти інтерфейсів, потоки даних, стек, інфраструктуру, етапи реалізації, систему автотестів та план експериментальної валідації.
+
+До початку масштабного кодування план передається \textbf{незалежному аудитору} за промптом \code{05\_ARCHITECTURE\_\allowbreak AUDITOR.md} (результат оформлюється у \code{reviews/\allowbreak ARCHITECTURE\_\allowbreak REVIEW.md}). Його мета — не схвалювати документ, а знайти приховані залежності, суперечності інтерфейсів, надлишкову складність (\code{YAGNI}), хибні припущення й точки катастрофічної відмови.
+
+\begin{gatebox}{Фаза V — Архітектура та аудит}
+$\square$ У \code{ARCHITECTURE\_REVIEW.md} усунено всі зауваження \code{Blocker} і \code{Major}, а ключові компроміси записано в \code{DECISION\_LOG.md}.\\
+$\square$ Інтерфейси модулів зафіксовані настільки чітко, що розробку можна розбити на невеликі ізольовані завдання.
+\end{gatebox}
+
+\section{Фаза VI — Ітеративна програмна реалізація та гігієна контексту}
+
+\phasepassport{Затверджений \code{ARCHITECTURE\_PLAN.md}, актуальний \code{ROADMAP.md} та контракти модулів.}{Декомпозиція у \code{TASK\_SPEC.md} $\rightarrow$ \emph{Implementation Agent} (\code{06}) $\rightarrow$ \emph{Critical Reviewer} (\code{07}, Режим А).}{Чисті коміти коду й тестів, 6-пунктовий звіт, \code{reviews/IMPLEMENTATION\_REVIEW.md}, оновлений \code{IMPLEMENTATION\_STATUS.md}.}
+
+\begin{enumerate}
+  \item \textbf{Атомарна декомпозиція (\code{planning/TASK\_SPEC.md}):} кожне завдання є невеликим і технічно завершеним; містить конкретну мету, вхідні документи, \textbf{точний список файлів, які дозволено змінювати}, очікуваний результат, обов'язкові перевірки та критерії прийняття.
+  \item \textbf{Виконання в ізольованій гілці / \code{git worktree}:} агент-розробник реалізує компонент за циклом тестів і подає обов'язковий \textbf{6-пунктовий звіт}: (1) опис змін, (2) список модифікованих файлів і \code{commit SHA}, (3) реальний лог проходження тестів, (4) виявлені супутні проблеми, (5) відомі обмеження, (6) оновлені файли документації.
+  \item \textbf{Незалежне рев'ю реальних змін:} інша модель перевіряє не текстовий переказ розробника, а фактичний \code{git diff} і запуск тестів (\code{reviews/IMPLEMENTATION\_REVIEW.md}). Найнадійніші та чутливі до безпеки вузли додатково оглядає людина.
+  \item \textbf{Гігієна контексту:} у запит розробнику передаються лише \code{AGENTS.md}, поточний \code{TASK\_SPEC.md} і цільові модулі, без баласту всієї історії проєкту.
+\end{enumerate}
+
+\begin{gatebox}{Фаза VI — Програмна реалізація}
+$\square$ Усі автотести та лінтери проходять на чистому коміті без несанкціонованих змін сторонніх файлів.\\
+$\square$ Незалежне рев'ю \code{git diff} завершено без відкритих \code{Blocker / Major}, стан зафіксовано в \code{IMPLEMENTATION\_STATUS.md}.
+\end{gatebox}
+
+\section{Фаза VII — Експериментальна валідація (Інженерний та ML/AI контури)}
+
+\phasepassport{Інтегрована система/модуль після Фази VI, дослідницькі гіпотези та цільові метрики.}{Інженер / агент експериментів $\rightarrow$ \emph{Critical Reviewer} (\code{07}, Режим Б — методологічний аудит) $\rightarrow$ \emph{Human Arbiter}.}{\code{experiments/EXPERIMENT\_PLAN.md}, \code{RESULTS.md}, \code{EVALUATION.md} та \code{reviews/EXPERIMENT\_REVIEW.md}.}
+
+Емпірична перевірка потрібна не лише там, де тренуються нейромережі, а й у системній інженерії, алгоритмах та оцінюванні самих LLM-агентів. В обох випадках діє \textbf{правило пререєстрації}: файл \code{EXPERIMENT\_PLAN.md} фіксується у Git \emph{до початку вимірів}, щоб унеможливити підгонку порогів під бажаний результат (\emph{HARKing}) або вибірковий показ вдалих запусків (\emph{cherry-picking}) (Рис.~\ref{fig:validation}).
+
+% --- FIGURE 4: Dual-Track Experimental Validation ---
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle, rounded corners=1.8mm, line width=0.7pt,
+    align=center, font=\sffamily\scriptsize, inner sep=2.4mm
+  },
+  arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.8pt, color=NavyPrimary}
+]
+  \node[box, fill=SurfaceLight, draw=NavyPrimary, text width=156mm] (pre) {
+    \textbf{\textcolor{NavyPrimary}{Пререєстрація ДО запуску: \texttt{experiments/EXPERIMENT\_PLAN.md}}} — гіпотеза, метрики, базові лінії (\texttt{baseline}), обчислювальний бюджет і поріг успішності
+  };
+
+  \node[box, fill=BlueSoft, draw=AccentBlue, text width=74mm, minimum height=30mm, anchor=north west] (sys) at ([yshift=-5mm]pre.south west) {
+    \textbf{\textcolor{AccentBlue}{Контур А: Системні, алгоритмічні та LLM-експерименти}}\\[2pt]
+    \textbullet\ Паспорт заліза, ОС, \texttt{commit SHA}, версій і \texttt{seed}\\
+    \textbullet\ Вимірювання через \textbf{реальний рантайм} (не мок!)\\
+    \textbullet\ Повтори при стохастичності: медіана, \texttt{P50/P95}, 95\% ДІ\\
+    \textbullet\ Сліпа розмітка якісних відповідей за рубрикою
+  };
+
+  \node[box, fill=TealSoft, draw=TealGate, text width=74mm, minimum height=30mm, anchor=north east] (ml) at ([yshift=-5mm]pre.south east) {
+    \textbf{\textcolor{TealGate}{Контур Б: Навчання та валідація ML/DL-моделей}}\\[2pt]
+    \textbullet\ Паралельні треки: \emph{Напрям A (Інженерія)} $\leftrightarrow$ \emph{Напрям B (Наука)}\\
+    \textbullet\ Строгий \texttt{train/val/test} (часовий/груповий проти \texttt{data leakage})\\
+    \textbullet\ Обов'язкове порівняння з простим \texttt{baseline}\\
+    \textbullet\ Контроль перенавчання та недоторканність \texttt{test}
+  };
+
+  \node[box, fill=AmberSoft, draw=AmberWarn, text width=74mm, minimum height=11.5mm, below=6mm of sys] (res) {
+    \textbf{\textcolor{AmberWarn}{Фіксація всіх прогонів (включно з провальними):}}\\
+    \texttt{experiments/RESULTS.md} + \texttt{EVALUATION.md}
+  };
+
+  \node[box, fill=CrimsonSoft, draw=CrimsonAnti, text width=74mm, minimum height=11.5mm] (rev) at (res.center -| ml.center) {
+    \textbf{\textcolor{CrimsonAnti}{Незалежний методологічний аудит:}}\\
+    \texttt{reviews/EXPERIMENT\_REVIEW.md} (пошук похибок інтерпретації)
+  };
+
+  \draw[arr] (pre.south -| sys.north) -- (sys.north);
+  \draw[arr] (pre.south -| ml.north) -- (ml.north);
+  \draw[arr] (sys.south) -- (res.north);
+  \draw[arr] (ml.south) -- ++(0,-3mm) -| ([xshift=22mm]res.north);
+  \draw[arr] (res.east) -- (rev.west);
+\end{tikzpicture}
+\caption{\sffamily\footnotesize Двоконтурна схема експериментальної валідації у Фазі VII.}
+\label{fig:validation}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Для системних і агентних стендів (Контур А):} заборонено міряти спрощений обхідний скрипт і приписувати результат усій системі. Фіксуються апаратний профіль, квантизація, розмір контексту, холодний/теплий кеш, кількість повторів і розкид метрик.
+  \item \textbf{Для навчання ML-моделей (Контур Б):} інженерний конвеєр (\emph{Напрям A}) та пошук методів/функцій втрат (\emph{Напрям B}) працюють за спільним контрактом даних. Особливо перевіряється відсутність витоку даних між вибірками (\emph{temporal / group leakage}), нормалізація строго по \code{train} і виграш відносно простого евристичного чи лінійного \code{baseline}.
+  \item \textbf{Незалежна перевірка (\code{EXPERIMENT\_REVIEW.md}):} окрема аналітична модель звіряє \code{RESULTS.md} та \code{EVALUATION.md} із заявленим \code{EXPERIMENT\_PLAN.md}, виявляє хиби інтерпретації та пропонує контрольні перевірки. Пам'ятайте: LLM не замінює експеримент — вона перевіряє чистоту методу.
+\end{itemize}
+
+\begin{gatebox}{Фаза VII — Експериментальна валідація}
+$\square$ Усі прогони (зокрема невдалі) записані в \code{RESULTS.md} з точним \code{commit SHA} та умовами відтворення.\\
+$\square$ \code{EXPERIMENT\_REVIEW.md} підтвердив відсутність \code{data leakage}, підміни рантайму та статистично необґрунтованих висновків.
+\end{gatebox}
+
+\section{Фаза VIII — Ітеративне замикання циклу та робота з негативними результатами}
+
+\phasepassport{\code{EVALUATION.md}, \code{EXPERIMENT\_REVIEW.md}, поточні файли \emph{Living State}.}{\emph{Strategic Planner} (підготовка зрізу) + \emph{Human Arbiter} (пріоритизація наступної ітерації).}{Оновлені \code{IMPLEMENTATION\_STATUS.md}, \code{KNOWN\_ISSUES.md}, \code{DECISION\_LOG.md}, \code{ROADMAP.md}.}
+
+Проєкт розвивається повторюваними циклами. Наприкінці кожної ітерації обов'язково виконуються шість дій:
+\begin{enumerate}[topsep=1.5pt,itemsep=1pt,parsep=0.5pt]
+  \item Фіксація фактично досягнутих показників у \code{IMPLEMENTATION\_STATUS.md}.
+  \item Порівняння результатів із початковими очікуваннями \code{PROJECT\_ASSESSMENT.md} та порогами \code{EXPERIMENT\_PLAN.md}.
+  \item \textbf{Документування негативних результатів:} якщо експеримент не підтвердив гіпотезу — вона отримує маркер \tagref{} у \code{EVALUATION.md} та \code{DECISION\_LOG.md}. Від'ємний результат є повноцінним науковим активом, який економить команді тижні повторних спроб.
+  \item Актуалізація реєстру проблем у \code{KNOWN\_ISSUES.md}.
+  \item Перегляд актуальності відкритих питань у \code{RESEARCH\_QUESTIONS.md}.
+  \item Коригування \code{planning/ROADMAP.md} та вибір точки входу наступної ітерації (Фаза III — якщо відкрилася нова наукова прогалина; Фаза V — якщо потрібна зміна архітектури; Фаза VI — для наступного пакета задач).
+\end{enumerate}
+
+\begin{gatebox}{Фаза VIII — Ітеративне оновлення стану}
+$\square$ Свіжа сесія агента або інший учасник команди за 10 хвилин читання файлів \emph{Living State} отримує точну картину поточного стану проєкту без звернення до історії чатів.
+\end{gatebox}
+
+
+% =============================================================================
+% PART III
+% =============================================================================
+\partbanner{Частина III}{Управління якістю, конфліктами та ресурсами}{Багаторівнева система контролю достовірності, захист від нескінченних суперечок із AI-рецензентами, економіка обчислювальних ресурсів та об'єктивні метрики здоров'я R\&D-проєкту.}
+
+\section{П'ятирівнева піраміда верифікації та протокол виходу з циклу рев'ю}
+
+Кожен значущий результат проєкту проходить послідовну п'ятирівневу перевірку знизу вгору (Рис.~\ref{fig:pyramid}). Наріжний принцип контролю якості: \textbf{успішне проходження текстових AI-перевірок (рівні 1–3) не доводить працездатності системи} — це робить лише експериментальна перевірка на рівні 4 та рішення власника на рівні 5.
+
+% --- FIGURE 5: 5-Level Verification Pyramid ---
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+  tier/.style={
+    rectangle, rounded corners=1.2mm, line width=0.65pt,
+    align=center, font=\sffamily\scriptsize, minimum height=8.5mm
+  },
+  arr/.style={-{Stealth[length=2mm,width=1.5mm]}, line width=0.75pt, color=NavyPrimary}
+]
+  \node[tier, fill=SurfaceLight, draw=SlateMuted, text width=104mm] (t1) {\textbf{Рівень 1. Самоперевірка виконавця:} лінтер, автотести, 6-пунктовий самозвіт};
+  \node[tier, fill=BlueSoft, draw=AccentBlue, text width=92mm, above=2.2mm of t1] (t2) {\textbf{\textcolor{AccentBlue}{Рівень 2. Незалежна AI-перевірка:}} інший агент аналізує \texttt{git diff} і логи};
+  \node[tier, fill=TealSoft, draw=TealGate, text width=80mm, above=2.2mm of t2] (t3) {\textbf{\textcolor{TealGate}{Рівень 3. Експертний аналіз:}} флагманська модель для ризикованих вузлів};
+  \node[tier, fill=AmberSoft, draw=AmberWarn, text width=68mm, above=2.2mm of t3] (t4) {\textbf{\textcolor{AmberWarn}{Рівень 4. Експериментальна перевірка:}} реальний стенд і виміри};
+  \node[tier, fill=NavyPrimary, draw=NavyPrimary, text=white, text width=54mm, above=2.2mm of t4] (t5) {\textbf{\textcolor{TealBright}{Рівень 5. Рішення людини}} (\emph{Human Arbiter})};
+
+  % Side rule box for 2-round review cap
+  \node[rectangle, rounded corners=1.8mm, draw=CrimsonAnti, fill=CrimsonSoft, line width=0.7pt,
+        text width=44mm, align=left, inner sep=2.4mm, font=\sffamily\scriptsize,
+        right=5mm of t2, yshift=5mm] (cap) {
+    \textbf{\textcolor{CrimsonAnti}{Запобіжник від пінг-понгу:}}\\[2pt]
+    \textbullet\ Максимум \textbf{2 раунди} AI-рев'ю.\\
+    \textbullet\ Кожен \texttt{Blocker/Major} вимагає сценарію поломки.\\
+    \textbullet\ Спір після 2-го раунду вирішує Рівень 5 у \texttt{DECISION\_LOG.md}.
+  };
+
+  \draw[arr, CrimsonAnti, dashed] (t2.east) -- (cap.west);
+  \draw[arr, CrimsonAnti] (cap.north) |- (t5.east);
+\end{tikzpicture}
+\caption{\sffamily\footnotesize П'ятирівнева піраміда верифікації з жорстким обмеженням кількості раундів AI-рев'ю.}
+\label{fig:pyramid}
+\end{figure}
+
+\subsection{Шкала критичності зауважень та правила зупинки суперечок}
+
+Усі знахідки в актах \code{reviews/*\_REVIEW.md} діляться на чотири категорії:
+\begin{itemize}
+  \item \textbf{\code{Blocker}:} втрата чи витік даних, діра безпеки, падіння процесу, порушення вимог ТЗ, \code{data leakage} або фальшиві тести — \emph{обов'язкове виправлення до прийняття}.
+  \item \textbf{\code{Major}:} суттєва помилка на крайніх випадках, серйозна просадка швидкодії, відсутність ключового тесту — \emph{виправлення або свідома відмова рішенням власника}.
+  \item \textbf{\code{Minor}:} локальне покращення читабельності чи документації — \emph{швидке виправлення або перенесення в \code{KNOWN\_ISSUES.md}}.
+  \item \textbf{\code{Nit}:} смакові стилістичні побажання — \emph{ніколи не блокують прийняття задачі}.
+\end{itemize}
+
+\begin{rulebox}{Три правила проти гіперкритичності та over-engineering рецензента}
+1. \textbf{Доказ сценарієм відмови:} зауваження \code{Blocker/Major} без вказівки точного місця (\code{файл:рядок}) та конкретного сценарію поломки не зараховується.\\
+2. \textbf{Незмінність scope у Раунді 2:} повторне рев'ю перевіряє лише виправлення попередніх пунктів і відсутність нових регресій у патчі, без висування нових вимог поза \code{TASK\_SPEC.md}.\\
+3. \textbf{Ліміт 2 раундів:} якщо після другого раунду згоди не досягнуто, цикл зупиняється — фінальний вердикт виносить власник проєкту в \code{planning/DECISION\_LOG.md}.
+\end{rulebox}
+
+\section{Економіка обчислювальних ресурсів, токенів і моделей}
+
+Ефективність мультиагентного R\&D визначається раціональним розподілом моделей за складністю задачі:
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.32}\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{38mm}L{66mm}Y@{}}
+\toprule
+\textbf{\sffamily Клас моделі} & \textbf{\sffamily Оптимальні завдання} & \textbf{\sffamily Де застосування невиправдане} \\
+\midrule
+\rowcolor{RowAlt} \textbf{Недорогі швидкі моделі} (\emph{Lightweight}) & Рутинне форматування документації, прості правки коду, однотипні перевірки посилань, допоміжні паралельні задачі. & Архітектурні рішення, аудит безпеки, інтерпретація результатів складних експериментів. \\
+\textbf{Моделі середнього класу} (\emph{Mid-tier Coding}) & Основна розробка модулів за чітким \code{TASK\_SPEC.md}, написання автотестів, рефакторинг, первинна інвентаризація. & Сліпе стратегічне опонування у Фазі II, критичний аудит високорівневих R\&D-планів. \\
+\rowcolor{RowAlt} \textbf{Флагманські аналітичні моделі} (\emph{High-Reasoning}) & Стратегічне планування, \emph{Challenger}, синтез \emph{Deep Research}, аудит архітектури та експериментів, складні баги. & Генерація шаблонного коду, читання сирих логів на сотні мегабайтів без попередньої фільтрації. \\
+\bottomrule
+\end{tabularx}}
+\vspace{4pt}
+
+\textbf{Шість прийомів економії ресурсів без втрати якості:}
+(1) використовуйте детерміновані Python/bash-скрипти замість LLM для підрахунків, парсингу та перевірки схем;
+(2) подавайте в контекст лише релевантні тематичні файли;
+(3) багаторазово перевикористовуйте верифіковані звіти \code{deep\_research/};
+(4) запускайте 2-хвилинний \emph{smoke test} на мікровибірці перед дорогим тренуванням чи бенчмарком;
+(5) обмежуйте кількість паралельних агентів числом реально незалежних підзадач;
+(6) фіксуйте проміжні стани у файлах одразу після кожного завершеного кроку.
+
+\section{Критерії якості та індикатори здоров'я R\&D-процесу}
+
+Ефективність методології оцінюється не обсягом згенерованого тексту й не кількістю задіяних моделей, а шістьма практичними індикаторами:
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.32}\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{36mm}L{62mm}Y@{}}
+\toprule
+\textbf{\sffamily Показник} & \textbf{\sffamily Ознака здорового процесу (Green Flag)} & \textbf{\sffamily Ознака імітації або збою (Red Flag)} \\
+\midrule
+\rowcolor{RowAlt} \textbf{1. Якість реалізації} & Відповідність вимогам, змістовні автотести на реальну поведінку, мінімум регресій. & Тести тестують моки; злиття кожної фічі ламає сусідні компоненти. \\
+\textbf{2. Дослідницька база} & Мітки \tagver{...}, перевірені першоджерела, відтворюваність за \code{commit SHA}. & Джерела з Deep Research ніхто не відкривав; аргумент «обидві моделі так сказали». \\
+\rowcolor{RowAlt} \textbf{3. Ефективність ресурсів} & Дорогі reasoning-моделі працюють точково на вузлах рішень; рутина автоматизована. & Пересилання всієї історії проєкту в кожному запиті; спалювання лімітів на форматування. \\
+\textbf{4. Стабільність розробки} & Безшовне продовження роботи після зміни моделі або обриву сесії за 10 хвилин читання. & Знання живуть лише у вікні чату; зміна інструмента паралізує проєкт. \\
+\rowcolor{RowAlt} \textbf{5. Незалежність рев'ю} & Інший агент перевіряє реальний \code{git diff} і ловить крайові помилки та витоки даних. & Автор коду сам собі виставляє «перевірено» у тій самій сесії. \\
+\textbf{6. Фактичний прогрес} & Щоциклу закриваються позиції в \code{KNOWN\_ISSUES.md} та перевіряються гіпотези на стенді. & Нескінченне переписування планів без жодного працюючого й виміряного артефакту. \\
+\bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% PART IV
+% =============================================================================
+\partbanner{Частина IV}{Практикум «під ключ»: промпти, наскрізний кейс та антипатерни}{Готові інструменти для негайного запуску в роботу: навігатор по 25 шаблонах і 7 промптах, розбір реального R\&D-проєкту крізь усі 8 фаз, каталог 10 типових пасток та односторінкова шпаргалка інженера.}
+
+\section{Каталог робочих промптів та правила підключення \texttt{AGENTS.md}}
+
+У теці \code{templates/} міститься повний стартовий комплект із \textbf{25 готових файлів}: кореневий \code{AGENTS.md}, 17 шаблонів проєктних документів (\code{docs/}, \code{planning/}, \code{research/}, \code{experiments/}, \code{reviews/}) та 7 повнотекстових промптів по ролях у \code{templates/prompts/}.
+
+\subsection{Роль кореневого \texttt{AGENTS.md}}
+
+Скопійований у корінь репозиторію \code{templates/AGENTS.md} автоматично налаштовує поведінку локальних агентів розробки: задає порядок читання файлів на старті сесії (\code{PROJECT\_OVERVIEW.md} $\rightarrow$ \code{IMPLEMENTATION\_STATUS.md} $\rightarrow$ \code{ROADMAP.md}), фіксує 5 маркерів достовірності, забороняє змінювати \emph{Immutable Snapshots} заднім числом і встановлює межі безпеки.
+
+\subsection{Карта застосування 7 промптів по ролях (\texttt{templates/prompts/})}
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.32}\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{41mm}L{13mm}L{35mm}L{28mm}Y@{}}
+\toprule
+\textbf{\sffamily Файл у \texttt{templates/prompts/}} & \textbf{\sffamily Фаза} & \textbf{\sffamily Обов'язковий вхід} & \textbf{\sffamily Заборонений вхід} & \textbf{\sffamily Цільовий вихід} \\
+\midrule
+\rowcolor{RowAlt} \code{01\_INVENTORY\_\allowbreak AUDITOR.md} & Фаза I & Репозиторій + \code{PROJECT\_\allowbreak ASSESSMENT} & Дозвіл змінювати \code{src/} & \code{OVERVIEW}, \code{ARCHITECTURE}, \code{STATUS}, \code{KNOWN\_ISSUES} \\
+\code{02\_STRATEGIC\_\allowbreak PLANNER.md} & Фаза II.A & Пакет документів Фази I & Чужі чернетки планів & Стратегічний план А + граф залежностей \\
+\rowcolor{RowAlt} \code{03\_INDEPENDENT\_\allowbreak CHALLENGER.md} & Фаза II.B & Лише первинні файли Фази I & \textbf{Вивід Моделі А!} & Альтернативний план Б + критика припущень \\
+\code{04\_DEEP\_RESEARCH\_\allowbreak BRIEF.md} & Фаза IV & 1 питання з \code{RESEARCH\_\allowbreak QUESTIONS} & Змішування кількох тем & \code{deep\_research/\allowbreak <TOPIC>.md} за \code{REPORT\_\allowbreak TEMPLATE} \\
+\rowcolor{RowAlt} \code{05\_ARCHITECTURE\_\allowbreak AUDITOR.md} & Фаза V & \code{ARCHITECTURE\_\allowbreak PLAN} + звіти & Прохання «схвалити план» & \code{reviews/\allowbreak ARCHITECTURE\_\allowbreak REVIEW.md} \\
+\code{06\_IMPLEMENTATION\_\allowbreak AGENT.md} & Фаза VI.A & \code{AGENTS.md} + \code{TASK\_SPEC.md} & Незв'язана історія чатів & Код, тести в гілці + 6-пунктовий звіт \\
+\rowcolor{RowAlt} \code{07\_CRITICAL\_\allowbreak REVIEWER.md} & VI.B / VII & А: \code{TASK\_SPEC} + \code{git diff}; Б: \code{EXPERIMENT\_\allowbreak PLAN} + \code{RESULTS} & Самооцінка автора без артефактів & \code{IMPLEMENTATION\_\allowbreak REVIEW} або \code{EXPERIMENT\_\allowbreak REVIEW} \\
+\bottomrule
+\end{tabularx}}
+\vspace{4pt}
+
+\begin{promptcard}{Ключовий фрагмент контракту для ролі 03\_INDEPENDENT\_CHALLENGER.md}
+{\ttfamily\scriptsize
+Ти — Independent Challenger. Твоє завдання — провести повністю незалежний критичний аналіз проєкту виключно на основі первинних документів Фази I.\\
+1. Постав під сумнів припущення власника у PROJECT\_ASSESSMENT.md: які з них позначені як [ГІПОТЕЗА], але сприймаються як даність?\\
+2. Запропонуй найпростіший працездатний baseline за принципом YAGNI, який можна перевірити за мінімальний час до побудови складної системи.\\
+3. Запропонуй альтернативну архітектурну або наукову парадигму та чесно вкажи фізичні, математичні й ресурсні стелі обох підходів.\\
+4. Використовуй маркери [ВИМОГА], [ГІПОТЕЗА], [ПРОПОЗИЦІЯ], [ПЕРЕВІРЕНО: <доказ>]. Не вигадуй джерел чи бенчмарків.}
+\end{promptcard}
+
+\section{Наскрізний навчальний приклад (R\&D Case Study)}
+
+Простежимо, як за цим посібником виконується реальний інженерно-дослідницький проєкт без зайвої бюрократії й втрати тижнів на хибні напрями.
+
+\textbf{Задача проєкту:} розробити модуль локального виявлення аномалій у 6-канальній віброакустичній телеметрії промислового насоса (10 кГц) на автономному Edge-вузлі (4-ядерний ARM CPU, 4 ГБ ОЗП, без GPU, повністю офлайн).
+
+\begin{enumerate}
+  \item \textbf{Фаза I (Формалізація та інвентаризація):} власник складає \code{PROJECT\_ASSESSMENT.md}:
+  \begin{itemize}
+    \item \tagreq{} Затримка на вікно 100 мс — \textbf{P95 $\le$ 15 мс} на 1 ядрі CPU; пам'ять $\le$ 256 МБ; \code{Recall $\ge$ 0.92} при хибних тривогах \code{FPR $\le$ 1/добу}.
+    \item \tagver{bench\_ingest.py, commit a14c092} Кільцевий буфер читає потік за 1.1 мс; є 48 год записів із 3 реальними аваріями підшипника.
+    \item \taghyp{} Поточний поріг за RMS дає понад 20 хибних тривог на добу під час штатної зміни обертів двигуна.
+  \end{itemize}
+  Read-only аудит за \code{01\_INVENTORY\_AUDITOR.md} знаходить у репозиторії ізольований модуль \code{legacy/fft\_features.py}, який не підключений до демона й робить зайві алокації у купі (\code{KNOWN\_ISSUES.md}, \code{ISS-02}).
+
+  \item \textbf{Фаза II (Ізольоване двомодельне планування):}
+  \begin{itemize}
+    \item \emph{Модель А (Planner)} пропонує глибокий \code{Transformer Autoencoder} на сирих відліках сигналу.
+    \item \emph{Модель Б (Challenger, без доступу до плану А!)} попереджає, що на ARM CPU без NPU \code{Transformer} порушить бюджет 15 мс і перенавчиться на всього 3 епізодах поломки; натомість пропонує фізично обґрунтовані спектральні відношення гармонік до частоти вала + легкий статистичний детектор як обов'язковий \code{baseline}.
+    \item \emph{Синтез у \code{DECISION\_LOG.md} (\code{ADR-001}):} затверджено спочатку перевірити швидкий фізико-спектральний \code{baseline}, і лише за його недостатності переходити до компактної \code{INT8} 1D-TCN.
+  \end{itemize}
+
+  \item \textbf{Фази III–IV (Фокусний Deep Research і перевірка першоджерел):} у \code{RESEARCH\_QUESTIONS.md} винесено питання \code{RQ-01} про методи безтахометричного нормування спектра (\emph{tacholess order tracking}) у бюджеті $\le$ 5 мс на CPU. Під час перевірки першоджерел звіту інженер відкриває цитовані статті й виявляє, що рекомендоване вейвлет-синхростиснення має час 140 мс в офлайні — його відсіяно до кодування, обрано інтерпольований STFT-пік ($\sim$0.8 мс).
+
+  \item \textbf{Фази V–VI (Аудит архітектури та атомарний код):} незалежний аудит \code{ARCHITECTURE\_REVIEW.md} знаходить критичний крайовий випадок: при зупинці насоса основна гармоніка зникає і ділення викличе \code{NaN}. У план додано стан \code{IDLE\_BYPASS}. За двома \code{TASK\_SPEC.md} в окремих \code{git worktree} реалізовано модуль; рев'ю \code{git diff} ловить нескинутий буфер після паузи (Раунд 1 $\rightarrow$ виправлено $\rightarrow$ Раунд 2 \code{Approved}, коміт \code{9d41e2b}).
+
+  \item \textbf{Фази VII–VIII (Пійманий витік вибірки на експерименті):} перший запуск дає підозрілі \code{Recall = 0.99, FPR = 0.0}. Незалежний \code{EXPERIMENT\_REVIEW.md} одразу виставляє \code{Blocker}: 100-мс вікна з перекриттям 50\% були поділені випадковим \code{random split}, спричинивши часовий витік даних (\emph{temporal data leakage})! Після переходу на чесний хронологічний спліт по окремих добах (\code{commit 4b82c10}) на цільовому ARM-вузлі отримано \tagver{RESULTS.md\#run-02, commit 4b82c10}: \textbf{P50 = 3.4 мс, P95 = 4.9 мс}, ОЗП = 68 МБ, \code{Recall = 0.94}, \code{FPR = 0.6/добу}. Потребу у важкому \code{Transformer} закрито зі статусом \tagref{} за принципом достатності простого рішення.
+\end{enumerate}
+
+\section{Каталог 10 типових антипатернів та способи їх усунення}
+
+{\renewcommand{\arraystretch}{1.32}\footnotesize
+\begin{longtable}{@{}L{5mm}L{34mm}L{56mm}L{63mm}@{}}
+\toprule
+\textbf{\sffamily №} & \textbf{\sffamily Антипатерн} & \textbf{\sffamily Як проявляється і чому небезпечний} & \textbf{\sffamily Механізм захисту в Playbook} \\
+\midrule
+\endhead
+\rowcolor{RowAlt} 1 & \textbf{Ілюзія консенсусу LLM} & Віра в тезу лише тому, що її повторили дві моделі (спільні помилки корпусів навчання). & Збіг дає лише \taghyp{}; статус \tagver{...} вимагає тесту або першоджерела. \\
+2 & \textbf{Один мегазапит} & Спроба згенерувати весь проєкт одним промптом $\rightarrow$ заглушки й втрата обмежень. & Рух Фазами I–VIII та атомарна нарізка задач через \code{TASK\_SPEC.md}. \\
+\rowcolor{RowAlt} 3 & \textbf{Anchoring Bias} & Показ Моделі Б готового плану Моделі А $\rightarrow$ підтакування замість альтернатив. & Повна ізоляція контексту у \code{03\_INDEPENDENT\_CHALLENGER.md}. \\
+4 & \textbf{Сліпа бібліографія} & Довіра звіту Deep Research без читання статей $\rightarrow$ перекручені умови чи вигадані DOI. & Обов'язкова таблиця перевірки першоджерел у \code{REPORT\_TEMPLATE.md}. \\
+\rowcolor{RowAlt} 5 & \textbf{Документаційне болото} & Заповнення 18 файлів для дводенного скрипту $\rightarrow$ параліч і формальні відписки. & Використання \textbf{Режиму Lite (5 файлів)} для задач до 1–2 тижнів. \\
+6 & \textbf{Дві правди (Doc Rot)} & Конфлікт між кількома старими версіями планів і реальним станом коду. & Чіткий поділ на \emph{Immutable Snapshots} та єдині файли \emph{Living State}. \\
+\rowcolor{RowAlt} 7 & \textbf{Вічний пінг-понг рев'ю} & 5–7 раундів взаємних причіпок розробника й рецензента $\rightarrow$ \code{over-engineering}. & Вимога сценарію відмови та ліміт \textbf{максимум 2 раунди} до арбітражу людини. \\
+8 & \textbf{Обхід рантайму і витік даних} & Бенчмарк мок-скрипту або \code{random split} на часових рядах $\rightarrow$ фальшиві 99\% якості. & Пререєстрація \code{EXPERIMENT\_PLAN.md}, реальний рантайм та \code{EXPERIMENT\_REVIEW}. \\
+\rowcolor{RowAlt} 9 & \textbf{Стирання невдач} & Мовчазне видалення провальних експериментів $\rightarrow$ команда повторює ту саму помилку за місяць. & Запис усіх прогонів у \code{RESULTS.md} та мітка \tagref{} у \code{DECISION\_LOG.md}. \\
+10 & \textbf{Витік секретів} & Копіювання ключів, \code{.env} або NDA-даних у зовнішні промпти; безконтрольний \code{sudo}. & Три рубежі безпеки (Розд.~3.3) та інваріанти в кореневому \code{AGENTS.md}. \\
+\bottomrule
+\end{longtable}}
+
+% =============================================================================
+% APPENDIX A: SINGLE-PAGE QUICK REFERENCE CHEAT SHEET
+% =============================================================================
+\newpage
+\phantomsection
+\addcontentsline{toc}{part}{Додаток А. Односторінкова шпаргалка R\&D-інженера}
+\markboth{Додаток А. Односторінкова шпаргалка R\&D-інженера}{R\&D Multi-Agent Playbook v1.0}
+
+\begin{tcolorbox}[
+  enhanced, colback=NavyPrimary, colframe=NavyPrimary, arc=2mm, boxrule=0pt,
+  left=5mm, right=5mm, top=3.2mm, bottom=3.2mm,
+  borderline west={2mm}{0pt}{TealBright}
+]
+  {\sffamily\large\bfseries\textcolor{white}{ДОДАТОК А. ОДНОСТОРІНКОВА ШПАРГАЛКА R\&D-ІНЖЕНЕРА (QUICK REFERENCE CARD)}}\\[2pt]
+  {\sffamily\scriptsize\textcolor{BorderLight}{Роздрукуйте або тримайте відкритою під час старту проєкту, переходу між фазами та приймання результатів}}
+\end{tcolorbox}
+
+\vspace{2pt}
+{\sffamily\footnotesize
+\textbf{\textcolor{AccentBlue}{1. Вибір режиму за 30 секунд:}}
+\textbf{Lite (5 файлів, задачі $\le$ 2 тижнів / PoC):} \code{AGENTS.md}, \code{PROJECT\_ASSESSMENT.md}, \code{ROADMAP.md}, \code{IMPLEMENTATION\_STATUS.md}, \code{RESULTS.md}. \quad
+\textbf{Full (складні системи / ML / команда):} повний каркас із теки \code{templates/}.
+
+\vspace{3pt}
+\textbf{\textcolor{AccentBlue}{2. П'ять маркерів достовірності (обов'язкові у всіх документах):}}
+\tagreq{} умова ТЗ $\cdot$ \taghyp{} потребує перевірки $\cdot$ \tagprop{} ідея до верифікації $\cdot$ \tagver{SHA/тест/DOI} факт $\cdot$ \tagref{} відхилений шлях.
+}
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.24}\sffamily\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{22mm}L{42mm}L{49mm}Y@{}}
+\toprule
+\textbf{Фаза циклу} & \textbf{Головна дія етапу} & \textbf{Критичний запобіжник} & \textbf{Ключовий артефакт + промпт} \\
+\midrule
+\rowcolor{RowAlt} \textbf{I. Assessment} & Самоаналіз людини + read-only огляд коду & Не рефакторити код; відділити факти від гіпотез & \code{PROJECT\_\allowbreak ASSESSMENT}, \code{STATUS} (\code{01}) \\
+\textbf{II. Strategy} & План Моделі А $\parallel$ сліпий план Моделі Б & \textbf{Не показувати} Моделі Б вивід Моделі А & \code{ROADMAP.md}, \code{DECISION\_LOG} (\code{02, 03}) \\
+\rowcolor{RowAlt} \textbf{III. Discovery} & Вододіл: відома інженерія чи R\&D-питання & 1 суттєва проблема = 1 окреме дослідження & \code{KNOWN\_ISSUES}, \code{RESEARCH\_\allowbreak QUESTIONS} \\
+\textbf{IV. Research} & Зовнішній Deep Research поза кодом & Перевірити реальність статей/DOI та умов тестів & \code{deep\_research/\allowbreak <TOPIC>.md} (\code{04}) \\
+\rowcolor{RowAlt} \textbf{V. Architecture} & Синтез висновків у план + жорсткий аудит & Відсіяти зайву складність (\code{YAGNI}) до коду & \code{ARCHITECTURE\_\allowbreak PLAN}, \code{REVIEW} (\code{05}) \\
+\textbf{VI. Build} & Атомарні задачі в окремих \code{git worktree} & Рев'ю іншою моделлю за реальним \code{git diff} & \code{TASK\_SPEC}, \code{IMPLEMENTATION\_\allowbreak REVIEW} (\code{06, 07}) \\
+\rowcolor{RowAlt} \textbf{VII. Validate} & Експеримент на справжньому рантаймі & Зафіксувати \code{EXPERIMENT\_PLAN} \textbf{до} запуску & \code{RESULTS}, \code{EVALUATION}, \code{REVIEW} (\code{07}) \\
+\textbf{VIII. Iterate} & Синхронізація живого стану проєкту & Зберегти невдачі як \tagref{}, оновити \code{ROADMAP} & Оновлені файли \emph{Living State} \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{4pt}
+\begin{tcolorbox}[
+  enhanced, colback=TealSoft, colframe=TealGate, arc=1.5mm, boxrule=0.6pt,
+  left=4mm, right=4mm, top=2.5mm, bottom=2.5mm, fontupper=\sffamily\scriptsize
+]
+\textbf{\textcolor{TealGate}{ФІНАЛЬНИЙ ЧЕКЛІСТ ПЕРЕД ЗЛИТТЯМ У MAIN АБО ПУБЛІКАЦІЄЮ ВИСНОВКІВ (5 ЗОЛОТИХ ПРАВИЛ):}}\\[3pt]
+$\square$ \textbf{1. Чистий коміт:} \code{git status} порожній, усі перевірки й заміри прив'язані до точного \code{commit SHA}.\\
+$\square$ \textbf{2. Фактичне виконання:} автотести, лінтери та експерименти реально запущені в цільовому оточенні, а не оцінені «на око».\\
+$\square$ \textbf{3. Незалежне рев'ю з лімітом:} інша модель перевірила фактичні артефакти; відкритих \code{Blocker/Major} немає (ліміт $\le 2$ раунди до арбітражу людини).\\
+$\square$ \textbf{4. Гігієна безпеки:} жоден ключ, пароль, персональні дані чи закритий набір даних під NDA не потрапив у Git чи хмарний промпт.\\
+$\square$ \textbf{5. Жива пам'ять:} \code{IMPLEMENTATION\_STATUS.md}, \code{ROADMAP.md} та \code{DECISION\_LOG.md} відповідають фактичному стану системи.
+\end{tcolorbox}
+
+\vfill
+{\centering\sffamily\scriptsize\textcolor{SlateMuted}{LLM — це прискорювач аналізу, гіпотез та реалізації, а не джерело істини. Критерій успіху — працездатна, перевірена та відтворювана система.}\par}
+
+\end{document}
