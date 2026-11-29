@@ -96,6 +96,19 @@ def check_templates_and_markdown() -> list[str]:
             if short_name not in pb_text:
                 errors.append(f"Template '{short_name}' is not referenced in PLAYBOOK.md")
 
+    for aux_file in ["LICENSE", ".github/workflows/ci.yml", "scripts/rd_playbook.py", "tests/test_rd_playbook_cli.py"]:
+        if not (ROOT / aux_file).is_file():
+            errors.append(f"Missing required repository file: {aux_file}")
+
+    test_proc = subprocess.run(
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if test_proc.returncode != 0:
+        errors.append(f"CLI unit tests failed:\n{test_proc.stdout}\n{test_proc.stderr}")
+
     return errors
 
 

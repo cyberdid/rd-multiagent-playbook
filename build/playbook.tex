@@ -50,7 +50,7 @@
   urlcolor=AccentBlue,
   citecolor=TealGate,
   pdftitle={Методологія мультиагентної розробки та науково-технічних досліджень із використанням LLM},
-  pdfauthor={R&D Engineering Playbook v1.0},
+  pdfauthor={R&D Engineering Playbook v1.1},
   pdfsubject={Навчально-практичний стандарт для R&D-команд}
 }
 
@@ -194,7 +194,7 @@
 \renewcommand{\sectionmark}[1]{}
 \renewcommand{\subsectionmark}[1]{}
 \fancyhead[L]{\sffamily\footnotesize\textcolor{SlateMuted}{\leftmark}}
-\fancyhead[R]{\sffamily\footnotesize\textcolor{SlateMuted}{R\&D Multi-Agent Playbook · v1.0}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{SlateMuted}{R\&D Multi-Agent Playbook · v1.1}}
 \fancyfoot[L]{\sffamily\footnotesize\textcolor{SlateMuted}{Стандарт мультиагентних досліджень та розробки}}
 \fancyfoot[R]{\sffamily\footnotesize\bfseries\textcolor{NavyPrimary}{Стор. \thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -226,12 +226,12 @@
   % Hero text block
   \node[anchor=north west, text width=164mm, align=left] at ([xshift=22mm,yshift=-26mm]current page.north west) {
     \raggedright
-    {\sffamily\footnotesize\bfseries\textcolor{TealBright}{НАВЧАЛЬНО-ПРАКТИЧНИЙ СТАНДАРТ R\&D-КОМАНДИ \quad|\quad ВЕРСІЯ 1.0}}\\[12pt]
+    {\sffamily\footnotesize\bfseries\textcolor{TealBright}{НАВЧАЛЬНО-ПРАКТИЧНИЙ СТАНДАРТ R\&D-КОМАНДИ \quad|\quad ВЕРСІЯ 1.1}}\\[12pt]
     {\sffamily\fontsize{24}{30}\selectfont\bfseries\textcolor{white}{Методологія мультиагентної розробки та науково-технічних досліджень із використанням LLM}}\\[14pt]
     {\sffamily\large\textcolor{BorderLight}{Практичний посібник (Playbook) для інженерів-дослідників, системних архітекторів та ML/AI-спеціалістів: від формалізації задуму й верифікованого Deep Research до працездатної та відтворюваної системи}}\\[18pt]
     \begin{tikzpicture}
       \node[fill=NavyCard, draw=TealBright!60!NavyCard, rounded corners=1.5mm, inner xsep=3.5mm, inner ysep=2mm, text=white, font=\sffamily\footnotesize] {
-        \textbf{Охоплення:} 8 фаз життєвого циклу \;\textbullet\; 5 рівнів верифікації \;\textbullet\; Режими Lite / Full \;\textbullet\; 25 робочих шаблонів
+        \textbf{Охоплення:} 8 фаз циклу \;\textbullet\; Шкала I0--I4 \;\textbullet\; CLI Stage Gates \;\textbullet\; 25 шаблонів + бібліографія
       };
     \end{tikzpicture}
   };
@@ -255,7 +255,7 @@
   % Footer metadata on cover
   \node[anchor=south west, text width=166mm] at ([xshift=22mm,yshift=14mm]current page.south west) {
     {\color{BorderLight}\hrule height 0.6pt}\vspace{5pt}
-    {\sffamily\footnotesize\textcolor{SlateMuted}{Універсальний інженерний стандарт R\&D \hfill Редакція 1.0 \textbullet\ Листопад 2026 \textbullet\ Українське видання}}
+    {\sffamily\footnotesize\textcolor{SlateMuted}{Універсальний інженерний стандарт R\&D (Apache-2.0) \hfill Редакція 1.1 \textbullet\ Листопад 2026 \textbullet\ Українське видання}}
   };
 \end{tikzpicture}
 \end{titlepage}
@@ -266,9 +266,9 @@
 \pagenumbering{arabic}
 \setcounter{page}{2}
 \setcounter{tocdepth}{1}
-\markboth{Зміст посібника}{R\&D Multi-Agent Playbook v1.0}
-{\setlength{\parskip}{1.8pt}\linespread{1.08}\sffamily\small\tableofcontents}
-\vspace{8pt}
+\markboth{Зміст посібника}{R\&D Multi-Agent Playbook v1.1}
+{\setlength{\parskip}{1.1pt}\linespread{1.03}\sffamily\small\tableofcontents}
+\vspace{6pt}
 \begin{rulebox}{Як користуватися цим посібником}
 Якщо ви вперше знайомитеся зі стандартом — прочитайте \textbf{Частину I} (принципи, маркери достовірності, ролі, вибір режиму \code{Lite} або \code{Full}) та перегляньте \textbf{Розділ 17} (наскрізний практичний кейс). Під час щоденної роботи над проєктом відкривайте потрібну фазу з \textbf{Частини II}, копіюйте відповідний шаблон із теки \code{templates/} і звіряйтеся з односторінковою шпаргалкою в \textbf{Додатку А}.
 \end{rulebox}
@@ -382,6 +382,24 @@
 \rowcolor{RowAlt} \textbf{5. Multi-Agent Orchestrator} & Паралельний аналіз незалежних модулів, пакетні перевірки, ізольовані підзадачі. & Оркестратори субагентів із підтримкою \code{worktree}. & Antigravity Subagents / Workflows, кастомні пайплайни \\
 \textbf{6. Critical Reviewer} & Незалежний аудит планів, реальних \code{git diff} та методології експериментів. & Чиста сесія сильної аналітичної моделі. & Ізольована сесія іншої моделі / \code{code-reviewer} \\
 \rowcolor{RowAlt} \textbf{7. Human Arbiter} & Постановка цілей, затвердження планів, арбітраж після 2 раундів рев'ю, реліз. & Відповідальний інженер-дослідник / Tech Lead. & Власник проєкту (фіксує у \code{DECISION\_LOG.md}) \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Корельовані помилки LLM та 5-ступенева шкала незалежності (I0--I4)}
+
+Емпіричний аналіз понад 350 сучасних мовних моделей підтверджує феномен \textbf{алгоритмічної монокультури та корельованих відмов}: коли різні LLM помиляються на нетривіальних задачах, вони часто помиляються \emph{в один і той самий спосіб} через спільні вебкорпуси, типові помилки у відкритому коді та схожі процедури RLHF-вирівнювання (див.\ Розділ~19). Тому в методології фіксуються п'ять чітких ступенів незалежності верифікації:
+
+\vspace{3pt}
+{\renewcommand{\arraystretch}{1.3}\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{32mm}L{50mm}Y@{}}
+\toprule
+\textbf{\sffamily Рівень} & \textbf{\sffamily Контур перевірки} & \textbf{\sffamily Межа достовірності} \\
+\midrule
+\rowcolor{RowAlt} \textbf{\code{I0} — Нульова} & Самоперевірка тією ж моделлю в тій самій сесії чату. & Ловить лише описки; вразлива до сліпоти власних міркувань та \emph{self-preference bias}. \\
+\textbf{\code{I1} — Слабка} & Свіжа сесія тієї ж моделі без історії розмови автора. & Знімає інерцію чату, але зберігає всі систематичні помилки ваг цієї моделі. \\
+\rowcolor{RowAlt} \textbf{\code{I2} — Міжмодельна} & Інше сімейство та провайдер моделі з ізольованим входом. & Зменшує \emph{anchoring} і локальні галюцинації, але не усуває спільні помилки інтернет-корпусів. \\
+\textbf{\code{I3} — Детермінована} & Компілятор, статичний аналізатор, автотести, CLI \code{rd\_playbook.py check}. & Не піддається риториці й \emph{sycophancy}; гарантує виконання формальних інваріантів. \\
+\rowcolor{RowAlt} \textbf{\code{I4} — Емпірична} & Вимір на цільовому стенді (реальний рантайм) або перевірений \code{DOI}. & \textbf{Єдиний рівень}, що дає право на статус \tagver{доказ} для науково-технічних тверджень. \\
 \bottomrule
 \end{tabularx}}
 
@@ -847,7 +865,7 @@ $\square$ Свіжа сесія агента або інший учасник к
 % =============================================================================
 \partbanner{Частина IV}{Практикум «під ключ»: промпти, наскрізний кейс та антипатерни}{Готові інструменти для негайного запуску в роботу: навігатор по 25 шаблонах і 7 промптах, розбір реального R\&D-проєкту крізь усі 8 фаз, каталог 10 типових пасток та односторінкова шпаргалка інженера.}
 
-\section{Каталог робочих промптів та правила підключення \texttt{AGENTS.md}}
+\section{Каталог промптів, \texttt{AGENTS.md} та CLI Stage Gates}
 
 У теці \code{templates/} міститься повний стартовий комплект із \textbf{25 готових файлів}: кореневий \code{AGENTS.md}, 17 шаблонів проєктних документів (\code{docs/}, \code{planning/}, \code{research/}, \code{experiments/}, \code{reviews/}) та 7 повнотекстових промптів по ролях у \code{templates/prompts/}.
 
@@ -883,25 +901,35 @@ $\square$ Свіжа сесія агента або інший учасник к
 4. Використовуй маркери [ВИМОГА], [ГІПОТЕЗА], [ПРОПОЗИЦІЯ], [ПЕРЕВІРЕНО: <доказ>]. Не вигадуй джерел чи бенчмарків.}
 \end{promptcard}
 
+\subsection{Детермінований контроль Stage Gates (\texttt{scripts/rd\_playbook.py})}
+
+Щоб перевести правила методології з рівня текстових побажань у промпті на детермінований інструментальний рівень \code{I3}, репозиторій містить автономний CLI-інструмент \code{scripts/rd\_playbook.py} (стандартна бібліотека Python 3.10+):
+\begin{itemize}
+  \item \code{python3 scripts/rd\_playbook.py init ../my-project --mode lite|full} — автоматично розгортає необхідні шаблони та промпти для обраного масштабу проєкту;
+  \item \code{python3 scripts/rd\_playbook.py check ../my-project --phase 6 --strict-git} — програмно блокує перехід між етапами при відсутності артефактів фази, наявності «голих» міток \code{[ПЕРЕВІРЕНО]} без джерела доказу, шаблонних назвах звітів \code{deepresearch.md}, перевищенні ліміту \textbf{$\le 2$ раундів AI-рев'ю} без запису \code{[ARBITER\_OVERRIDE: ...]} у \code{DECISION\_LOG.md} або при незакомічених змінах у Git перед фіксацією експерименту.
+\end{itemize}
+
 \section{Наскрізний навчальний приклад (R\&D Case Study)}
 
-Простежимо, як за цим посібником виконується реальний інженерно-дослідницький проєкт без зайвої бюрократії й втрати тижнів на хибні напрями.
+\begin{rulebox}{Дидактичний статус прикладу}
+Наведений нижче сценарій, ідентифікатори комітів (\code{a14c092}, \code{9d41e2b}, \code{4b82c10}), шляхи скриптів та числові показники є \textbf{синтетичною навчальною реконструкцією} типового R\&D-циклу. Вони демонструють коректний синтаксис маркерів простежуваності й виявлення методологічних помилок, а не посилаються на коміти цього репозиторію.
+\end{rulebox}
 
-\textbf{Задача проєкту:} розробити модуль локального виявлення аномалій у 6-канальній віброакустичній телеметрії промислового насоса (10 кГц) на автономному Edge-вузлі (4-ядерний ARM CPU, 4 ГБ ОЗП, без GPU, повністю офлайн).
+\textbf{Задача проєкту:} розробити модуль локального виявлення аномалій у 6-канальній віброакустичній телеметрії промислового насоса (10 кГц, вікно 100 мс = 864\,000 вікон/добу) на автономному Edge-вузлі (4-ядерний ARM CPU, 4 ГБ ОЗП, без GPU, повністю офлайн).
 
 \begin{enumerate}
   \item \textbf{Фаза I (Формалізація та інвентаризація):} власник складає \code{PROJECT\_ASSESSMENT.md}:
   \begin{itemize}
-    \item \tagreq{} Затримка на вікно 100 мс — \textbf{P95 $\le$ 15 мс} на 1 ядрі CPU; пам'ять $\le$ 256 МБ; \code{Recall $\ge$ 0.92} при хибних тривогах \code{FPR $\le$ 1/добу}.
-    \item \tagver{bench\_ingest.py, commit a14c092} Кільцевий буфер читає потік за 1.1 мс; є 48 год записів із 3 реальними аваріями підшипника.
-    \item \taghyp{} Поточний поріг за RMS дає понад 20 хибних тривог на добу під час штатної зміни обертів двигуна.
+    \item \tagreq{} Затримка на вікно 100 мс — \textbf{P95 $\le$ 15 мс} на 1 ядрі CPU; пам'ять $\le$ 256 МБ; завчасне виявлення аварій при віконному \code{window-level Recall $\ge$ 0.90} та операційній частоті хибних тривог \textbf{\code{FAR} (\emph{False Alarm Rate}) $\le$ 1 тривога/добу} \emph{(на потоці 10 Гц поодинокий віконний \code{FPR} і добовий \code{FAR} суттєво різняться, тому тривога формується серійним підтвердженням вікон)}.
+    \item \tagver{bench\_ingest.py, commit a14c092} Кільцевий буфер читає потік за 1.1 мс; у стендовому архіві є 72 год багаторежимних записів із \textbf{5 незалежними прогонами до поломки підшипника} (2 прогони виділено для калібрування, 3 хронологічно окремі прогони заморожено у \code{test}).
+    \item \taghyp{} Поточний поріг за RMS дає \code{FAR > 20/добу} під час штатної зміни обертів двигуна.
   \end{itemize}
   Read-only аудит за \code{01\_INVENTORY\_AUDITOR.md} знаходить у репозиторії ізольований модуль \code{legacy/fft\_features.py}, який не підключений до демона й робить зайві алокації у купі (\code{KNOWN\_ISSUES.md}, \code{ISS-02}).
 
   \item \textbf{Фаза II (Ізольоване двомодельне планування):}
   \begin{itemize}
     \item \emph{Модель А (Planner)} пропонує глибокий \code{Transformer Autoencoder} на сирих відліках сигналу.
-    \item \emph{Модель Б (Challenger, без доступу до плану А!)} попереджає, що на ARM CPU без NPU \code{Transformer} порушить бюджет 15 мс і перенавчиться на всього 3 епізодах поломки; натомість пропонує фізично обґрунтовані спектральні відношення гармонік до частоти вала + легкий статистичний детектор як обов'язковий \code{baseline}.
+    \item \emph{Модель Б (Challenger, без доступу до плану А!)} попереджає, що на ARM CPU без NPU \code{Transformer} порушить бюджет 15 мс і перенавчиться на малій кількості фізичних поломок; натомість пропонує фізично обґрунтовані спектральні відношення гармонік до частоти вала + статистичний детектор і серійний фільтр як обов'язковий \code{baseline}.
     \item \emph{Синтез у \code{DECISION\_LOG.md} (\code{ADR-001}):} затверджено спочатку перевірити швидкий фізико-спектральний \code{baseline}, і лише за його недостатності переходити до компактної \code{INT8} 1D-TCN.
   \end{itemize}
 
@@ -909,7 +937,7 @@ $\square$ Свіжа сесія агента або інший учасник к
 
   \item \textbf{Фази V–VI (Аудит архітектури та атомарний код):} незалежний аудит \code{ARCHITECTURE\_REVIEW.md} знаходить критичний крайовий випадок: при зупинці насоса основна гармоніка зникає і ділення викличе \code{NaN}. У план додано стан \code{IDLE\_BYPASS}. За двома \code{TASK\_SPEC.md} в окремих \code{git worktree} реалізовано модуль; рев'ю \code{git diff} ловить нескинутий буфер після паузи (Раунд 1 $\rightarrow$ виправлено $\rightarrow$ Раунд 2 \code{Approved}, коміт \code{9d41e2b}).
 
-  \item \textbf{Фази VII–VIII (Пійманий витік вибірки на експерименті):} перший запуск дає підозрілі \code{Recall = 0.99, FPR = 0.0}. Незалежний \code{EXPERIMENT\_REVIEW.md} одразу виставляє \code{Blocker}: 100-мс вікна з перекриттям 50\% були поділені випадковим \code{random split}, спричинивши часовий витік даних (\emph{temporal data leakage})! Після переходу на чесний хронологічний спліт по окремих добах (\code{commit 4b82c10}) на цільовому ARM-вузлі отримано \tagver{RESULTS.md\#run-02, commit 4b82c10}: \textbf{P50 = 3.4 мс, P95 = 4.9 мс}, ОЗП = 68 МБ, \code{Recall = 0.94}, \code{FPR = 0.6/добу}. Потребу у важкому \code{Transformer} закрито зі статусом \tagref{} за принципом достатності простого рішення.
+  \item \textbf{Фази VII–VIII (Пійманий витік вибірки на експерименті):} перший запуск дає підозрілі \code{window-level Recall = 0.99, FAR = 0.0/добу}. Незалежний \code{EXPERIMENT\_REVIEW.md} одразу виставляє \code{Blocker}: 100-мс вікна з перекриттям 50\% були поділені випадковим \code{random split}, спричинивши часовий витік даних (\emph{temporal data leakage})! Після переходу на строгий ізольований спліт за окремими прогонами (2 калібрувальні / 3 відкладені тестові прогони, \code{commit 4b82c10}) на цільовому ARM-вузлі отримано \tagver{RESULTS.md\#run-02, commit 4b82c10}: \textbf{P50 = 3.4 мс, P95 = 4.9 мс}, ОЗП = 68 МБ, \textbf{window-level Recall = 0.94} (\code{169/180} вікон деградації), \textbf{incident-level виявлення = 3/3} тестових поломок завчасно до руйнування, \textbf{\code{FAR = 0.6} тривог/добу}. Потребу у важкому \code{Transformer} закрито зі статусом \tagref{} за принципом достатності простого рішення.
 \end{enumerate}
 
 \section{Каталог 10 типових антипатернів та способи їх усунення}
@@ -929,9 +957,28 @@ $\square$ Свіжа сесія агента або інший учасник к
 \rowcolor{RowAlt} 7 & \textbf{Вічний пінг-понг рев'ю} & 5–7 раундів взаємних причіпок розробника й рецензента $\rightarrow$ \code{over-engineering}. & Вимога сценарію відмови та ліміт \textbf{максимум 2 раунди} до арбітражу людини. \\
 8 & \textbf{Обхід рантайму і витік даних} & Бенчмарк мок-скрипту або \code{random split} на часових рядах $\rightarrow$ фальшиві 99\% якості. & Пререєстрація \code{EXPERIMENT\_PLAN.md}, реальний рантайм та \code{EXPERIMENT\_REVIEW}. \\
 \rowcolor{RowAlt} 9 & \textbf{Стирання невдач} & Мовчазне видалення провальних експериментів $\rightarrow$ команда повторює ту саму помилку за місяць. & Запис усіх прогонів у \code{RESULTS.md} та мітка \tagref{} у \code{DECISION\_LOG.md}. \\
-10 & \textbf{Витік секретів} & Копіювання ключів, \code{.env} або NDA-даних у зовнішні промпти; безконтрольний \code{sudo}. & Три рубежі безпеки (Розд.~3.3) та інваріанти в кореневому \code{AGENTS.md}. \\
+10 & \textbf{Витік секретів} & Копіювання ключів, \code{.env} або NDA-даних у зовнішні промпти; безконтрольний \code{sudo}. & Три рубежі безпеки (Розд.~3.4) та інваріанти в кореневому \code{AGENTS.md}. \\
 \bottomrule
 \end{longtable}}
+
+\section{Наукове підґрунтя та верифікована бібліографія методології}
+
+Ключові правила цього стандарту спираються на рецензовані дослідження у сферах надійності великих мовних моделей, відтворюваності експериментів та програмної інженерії:
+
+{\footnotesize
+\begin{enumerate}[topsep=3pt,itemsep=2.5pt,leftmargin=1.8em]
+  \item \textbf{Kim, E., Garg, A., Peng, K., \& Garg, N. (2025).} \emph{Correlated Errors in Large Language Models.} ICML / \href{https://arxiv.org/abs/2506.07962}{\texttt{arXiv:2506.07962}} — аналіз понад 350 моделей доводить сильну кореляцію помилок між різними LLM та конвергенцію їхніх сліпих зон (обґрунтування нерівності консенсусу LLM та істини й шкали \code{I0--I4}).
+  \item \textbf{Bommasani, R., Creel, K. A., Kumar, A., Jurafsky, D., \& Liang, P. (2022).} \emph{Picking on the Same Person: Does Algorithmic Monoculture Lead to Outcome Homogenization?} NeurIPS 2022 / \href{https://arxiv.org/abs/2211.13972}{\texttt{arXiv:2211.13972}} — формалізація ризиків однорідних відмов при спільних корпусах і базових моделях.
+  \item \textbf{Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., et al. (2024).} \emph{Towards Understanding Sycophancy in Language Models.} ICLR 2024 / \href{https://arxiv.org/abs/2310.13548}{\texttt{arXiv:2310.13548}} — механізм підтакування RLHF-моделей заданому у промпті фреймінгу (обґрунтування контекстної ізоляції Моделі Б у Фазі II).
+  \item \textbf{Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., \& Mordatch, I. (2024).} \emph{Improving Factuality and Reasoning in Language Models through Multiagent Debate.} ICML 2024 / \href{https://arxiv.org/abs/2305.14325}{\texttt{arXiv:2305.14325}} — зниження частоти галюцинацій через зіставлення незалежно сформованих позицій агентів.
+  \item \textbf{Huang, J., Chen, X., Mishra, S., Zheng, H. S., Yu, A. W., Song, X., \& Zhou, D. (2024).} \emph{Large Language Models Cannot Self-Correct Reasoning Yet.} ICLR 2024 / \href{https://arxiv.org/abs/2310.01798}{\texttt{arXiv:2310.01798}} — неможливість надійної внутрішньої самокорекції міркувань LLM без зовнішнього верифікатора.
+  \item \textbf{Zheng, L., Chiang, W.-L., Sheng, Y., Stoica, I., et al. (2023).} \emph{Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.} NeurIPS 2023 / \href{https://arxiv.org/abs/2306.05685}{\texttt{arXiv:2306.05685}} — систематизація \emph{position bias}, \emph{verbosity bias} та \emph{self-enhancement bias} автоматичних суддів.
+  \item \textbf{Panickssery, A., Bowman, S. R., \& Feng, S. (2024).} \emph{LLM Evaluators Recognize and Favor Their Own Generations.} NeurIPS 2024 / \href{https://arxiv.org/abs/2404.13076}{\texttt{arXiv:2404.13076}} — прямий зв'язок між саморозпізнаванням тексту моделлю та завищенням оцінки власним генераціям (підстава заборони суміщення ролей автора й рецензента).
+  \item \textbf{Kerr, N. L. (1998).} \emph{HARKing: Hypothesizing After the Results are Known.} Personality and Social Psychology Review, 2(3), 196--217, \href{https://doi.org/10.1207/s15327957pspr0203_4}{\texttt{doi:10.1207/\allowbreak s15327957pspr0203\_4}} — підміна перевірки гіпотез ретроспективною підгонкою під результат.
+  \item \textbf{Nosek, B. A., Ebersole, C. R., DeHaven, A. C., \& Mellor, D. T. (2018).} \emph{The Preregistration Revolution.} PNAS, 115(11), 2600--2606, \href{https://doi.org/10.1073/pnas.1708274114}{\texttt{doi:10.1073/\allowbreak pnas.1708274114}} — обґрунтування пререєстрації \code{EXPERIMENT\_PLAN.md} до початку вимірів.
+  \item \textbf{Kapoor, S., \& Narayanan, A. (2023).} \emph{Leakage and the Reproducibility Crisis in Machine-Learning-Based Science.} Patterns, 4(9), 100804, \href{https://doi.org/10.1016/j.patter.2023.100804}{\texttt{doi:10.1016/\allowbreak j.patter.2023.100804}} — таксономія витоку даних між вибірками у прикладному ML.
+  \item \textbf{Nygard, M. (2011).} \emph{Documenting Architecture Decisions.} Cognitect Technical Blog — першоджерело формату легких записів архітектурних рішень (ADR у \code{DECISION\_LOG.md}).
+\end{enumerate}}
 
 % =============================================================================
 % APPENDIX A: SINGLE-PAGE QUICK REFERENCE CHEAT SHEET
@@ -939,7 +986,7 @@ $\square$ Свіжа сесія агента або інший учасник к
 \newpage
 \phantomsection
 \addcontentsline{toc}{part}{Додаток А. Односторінкова шпаргалка R\&D-інженера}
-\markboth{Додаток А. Односторінкова шпаргалка R\&D-інженера}{R\&D Multi-Agent Playbook v1.0}
+\markboth{Додаток А. Односторінкова шпаргалка R\&D-інженера}{R\&D Multi-Agent Playbook v1.1}
 
 \begin{tcolorbox}[
   enhanced, colback=NavyPrimary, colframe=NavyPrimary, arc=2mm, boxrule=0pt,

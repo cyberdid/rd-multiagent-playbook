@@ -1,0 +1,37 @@
+name: Verify R&D Playbook & CLI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run CLI and Stage Gate unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify templates and Markdown consistency
+        run: python3 build/build_and_verify.py --docs-only
+
+      - name: Install Noto fonts, Poppler, and Tectonic
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-noto-mono poppler-utils
+          mkdir -p "$HOME/.local/bin"
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          mv tectonic "$HOME/.local/bin/"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build PLAYBOOK.pdf and verify zero layout warnings
+        run: python3 build/build_and_verify.py
