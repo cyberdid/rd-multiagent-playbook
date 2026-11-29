@@ -2,7 +2,7 @@
 
 **Goal:** Зібрати повний навчально-практичний R&D Playbook v1.0 (`PLAYBOOK.pdf`, `PLAYBOOK.md`, `README.md` та 25 робочих шаблонів у `templates/`) з автоматичною та візуальною перевіркою книжкової верстки.
 
-**Architecture:** Модульний репозиторій у `/home/cyberdid/Projects/rd-multiagent-playbook`, де `templates/` містить готові до копіювання шаблони документів і промптів, `PLAYBOOK.md` фіксує повний еталонний текст українською мовою зі схемами Mermaid, `build/playbook.tex` реалізує книжкову верстку XeLaTeX із 5 векторними діаграмами TikZ і блоками `tcolorbox`, а `build/build_and_verify.py` перевіряє цілісність артефактів, компіляцію `tectonic` без помилок та рендерить сторінки у PNG для візуальної інспекції.
+**Architecture:** Модульний репозиторій `rd-multiagent-playbook`, де `templates/` містить готові до копіювання шаблони документів і промптів, `PLAYBOOK.md` фіксує повний еталонний текст українською мовою зі схемами Mermaid, `build/playbook.tex` реалізує книжкову верстку XeLaTeX із 5 векторними діаграмами TikZ і блоками `tcolorbox`, а `build/build_and_verify.py` перевіряє цілісність артефактів, компіляцію `tectonic` без помилок та рендерить сторінки у PNG для візуальної інспекції.
 
 ```mermaid
 graph TD
@@ -26,7 +26,7 @@ graph TD
 ### Task 1: Автоматичний валідатор пакета (`build/build_and_verify.py`)
 - Перевіряє існування й непорожній обсяг усіх 25 шаблонів, `README.md`, `PLAYBOOK.md`.
 - Перевіряє відсутність злитих назв файлів старого зразка (`PROJECTASSESSMENT.md`, `KNOWNISSUES.md`, `DECISIONLOG.md` тощо).
-- Компілює `build/playbook.tex` через `/home/cyberdid/.local/bin/tectonic -X compile --keep-logs`, перевіряє `playbook.log` на `Undefined control sequence`, `Reference ... undefined`, `Citation ... undefined`, `Overfull \hbox` > `2.0pt`.
+- Компілює `build/playbook.tex` через `tectonic -X compile --keep-logs`, перевіряє `playbook.log` на `Undefined control sequence`, `Reference ... undefined`, `Citation ... undefined`, `Overfull \hbox` > `2.0pt`.
 - Копіює скомпільований PDF у `PLAYBOOK.pdf` та рендерить сторінки через `pdftoppm -png -r 150`.
 
 ### Task 2: Шаблони документів проєкту (`templates/`, 18 файлів)

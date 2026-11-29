@@ -109,7 +109,7 @@ def compile_and_check_pdf(max_overfull_pt: float = 2.0) -> list[str]:
         if legacy in tex_text:
             errors.append(f"Forbidden unseparated filename '{legacy}' found in playbook.tex")
 
-    tectonic_bin = shutil.which("tectonic") or "/home/cyberdid/.local/bin/tectonic"
+    tectonic_bin = shutil.which("tectonic") or str(Path.home() / ".local" / "bin" / "tectonic")
     cmd = [
         tectonic_bin,
         "-X",
